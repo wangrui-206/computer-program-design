@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% block content %}
+ <div class="container" style="padding-left: 0;padding-right: 0">
+        <div class="panel panel-default">
+            <div class="panel-heading">商品更改</div>
+
+            <div class="panel panel-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for item in form %}
+                        <div class="form-group">
+                            <label for="">{{ item.label }}</label>
+                            {{ item }}
+                            <span style="color:red">
+                                                    {{ item.errors.0 }}
+
+                        </span>
+                        </div>
+                    {% endfor %}
+                    <input type="submit" value="提交" class="btn-primary btn-lg">
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

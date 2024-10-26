@@ -1,0 +1,75 @@
+{% extends 'layout.html' %}
+{%  load static %} }}
+
+{% block content %}
+<div class="container clearfix" style="margin-bottom: 20px">
+{#        <a href="/phone/add/" style="text-decoration:None">#}
+{#            <div style="width: 120px;float: left" class="btn-success btn-lg">#}
+{#                添加商品#}
+{#            </div>#}
+{#        </a>#}
+        <div style="float: right;width: 300px">
+            <form action="" method="get">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Search for..." value="{{ search_data }}"
+                           name="q">
+                    <span class="input-group-btn">
+        <button class="btn btn-default" type="submit">
+            <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+        </button>
+      </span>
+
+                </div>
+            </form>
+        </div>
+
+
+    </div>
+    <div class="container panel panel-default" style="padding-left: 0;padding-right: 0">
+        <div class="panel-heading">商品列表</div>
+        <table class="table table-bordered">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>服装类型</th>
+                <th>价格</th>
+                <th>销量</th>
+                <th>图片</th>
+                <th>文字介绍</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in queryset %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.get_type_display }}</td>
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.sale_volume }}</td>
+                    <td><img src="{% static ''%}{{ item.image_path }}" alt="" style="width: 100px; height: 100px;"></td>
+                    <td width="250px">{{ item.introduce }}</td>
+                    <td>
+                        <a href="/product/{{ item.id }}/update">
+                            <input type="submit" class="btn-primary" value="编辑"></a>
+                        {#                    <a href="/user/delete/?user_id={{ item.id }}">#}
+                        <a href="/product/{{ item.id }}/delete">
+                            <input type="submit" class="btn-danger" value="删除"></a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="clearfix container">
+    <ul class="pagination" style="float: left">
+        {{ page_string }}
+
+    </ul>
+    </div>
+
+
+{% endblock %}
+
+

@@ -1,8 +1,5 @@
-from datetime import timezone
-
 from django.db import models
 
-# Create your models here.
 class Product(models.Model):
     """商品表"""
     type_choices=(
@@ -18,6 +15,7 @@ class Product(models.Model):
     image_path = models.CharField(verbose_name='图片路径',max_length=255)  # 这里保存图片的路径，如 'images/your_image.jpg'
     # created_at = models.DateTimeField(auto_now_add=True,default=timezone.)
     introduce=models.CharField(verbose_name='文字介绍',max_length=64,default='')
+
 
 
 

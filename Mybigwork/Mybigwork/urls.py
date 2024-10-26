@@ -17,7 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from app01 import views
+from app01.view import product
 urlpatterns = [
     # path('admin/', admin.site.urls),
     path('home/page/',views.home_page),
+    path('product/list/',product.product_list),
+    path('product/<int:product_id>/update',product.product_update),
+    path('product/<int:product_id>/delete',product.product_delete)
 ]
