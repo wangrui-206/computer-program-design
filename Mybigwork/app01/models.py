@@ -1,4 +1,6 @@
 from django.db import models
+from flask import Flask
+
 
 class Product(models.Model):
     """商品表"""
@@ -15,9 +17,21 @@ class Product(models.Model):
     image_path = models.CharField(verbose_name='图片路径',max_length=255)  # 这里保存图片的路径，如 'images/your_image.jpg'
     # created_at = models.DateTimeField(auto_now_add=True,default=timezone.)
     introduce=models.CharField(verbose_name='文字介绍',max_length=64,default='')
+    image=models.ImageField(verbose_name='图片',upload_to='images/',default='img1.jpg')
+
+
+class DiffImg(models.Model):
+    image_id=models.AutoField(primary_key=True,unique=True)
+    image_name1=models.CharField(max_length=64,null=False)
+    image_name2=models.CharField(max_length=64,null=False)
+    image_data1=models.ImageField(upload_to='images',default='img1.jpg')
+    image_data2=models.ImageField(upload_to='images',default='img2.jpg')
 
 
 
+class Meta(models.Model):
+    managed=False
+    db_table='Product'
 
 
 

@@ -15,7 +15,11 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+
+from django.conf import settings
+from django.conf.urls.static import static
+
 from app01 import views
 from app01.view import product
 urlpatterns = [
@@ -23,5 +27,10 @@ urlpatterns = [
     path('home/page/',views.home_page),
     path('product/list/',product.product_list),
     path('product/<int:product_id>/update',product.product_update),
-    path('product/<int:product_id>/delete',product.product_delete)
+    path('product/<int:product_id>/delete',product.product_delete),
 ]
+
+
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

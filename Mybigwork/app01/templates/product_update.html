@@ -1,28 +1,127 @@
 {% extends 'layout.html' %}
+{% load static %}
+{% block style %}
+    .file-upload {
+    display: none;
+    }
+{% endblock %}
 {% block content %}
- <div class="container" style="padding-left: 0;padding-right: 0">
+    <div class="container" style="padding-left: 0;padding-right: 0">
         <div class="panel panel-default">
             <div class="panel-heading">商品更改</div>
 
             <div class="panel panel-body">
-                <form method="post" novalidate>
+                <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
                     {% for item in form %}
                         <div class="form-group">
                             <label for="">{{ item.label }}</label>
                             {{ item }}
                             <span style="color:red">
-                                                    {{ item.errors.0 }}
+                                {{ item.errors.0 }}
 
-                        </span>
+                            </span>
+                            {% if item.name == "image_path" %}
+                                <!-- 图片预览 -->
+                                {% if form.instance.image_path %}
+                                    <img src="{% static '' %}{{ form.instance.image_path }}" alt="Current Image"
+                                         style="max-width: 200px; max-height: 200px; cursor:pointer;"
+                                         id="picture">
+                                    {#                                        <div>#}
+                                    {#                                        <button type="button" class="btn btn-primary" id="btn" >上传文件</button>#}
+                                    {#                                        </div>#}
+                                    <input class="file-upload" type="file" placeholder="重选图片" accept="image/*"
+                                           name="picture"/>
+                                {% endif %}
+                            {% endif %}
                         </div>
                     {% endfor %}
                     <input type="submit" value="提交" class="btn-primary btn-lg">
-
                 </form>
 
             </div>
         </div>
     </div>
+
+{% endblock %}
+
+{% block js %}
+    <script>
+        $(".file-upload").change(function () {
+                var files = this.files;
+                if (!files.length) {
+                    return;
+                }
+                $("img").attr("src", window.URL.createObjectURL(files[0]))
+            }
+        )
+    </script>
+
+
+
+
+    {#    $(document).on("click", "#picture", function () {#}
+    {#    $('.file-upload').click();#}
+    {#    $(document).on("change", ".file-upload", function () {#}
+    {#    var fileObj = $(".file-upload")[0];#}
+    {#    var img = document.getElementById('picture');#}
+    {#    var reader = new FileReader();#}
+    {#    reader.onload = function(e) {#}
+    {#    if (reader.readyState === 2) {#}
+    {#    img.src = e.target.result;#}
+    {#    console.log(img.src);#}
+    {#    }#}
+    {#    }#}
+    {#    reader.readAsDataURL(fileObj.files[0]);#}
+    {#    });#}
+
+
+    {##}
+    {##}
+    {#    $(document).ready(function () {#}
+    {#    // 当用户点击图片预览时，触发文件输入框的点击事件#}
+    {#    $('#picture').on('click', function() {#}
+    {#        $('.file-upload').click();#}
+    {#    });#}
+    {##}
+    {#    // 当文件输入框的文件改变时，预览图片#}
+    {#    $('.file-upload').on('change', function() {#}
+    {#        var reader = new FileReader();#}
+    {#        reader.onload = function(e) {#}
+    {#            $('#picture').attr('src', e.target.result);#}
+    {#        };#}
+    {#        reader.readAsDataURL(this.files[0]);#}
+    {#    });#}
+    {##}
+    {#    // 当提交按钮被点击时，检查是否有文件被上传#}
+    {#    $('#uploadForm').on('submit', function(e) {#}
+    {#        e.preventDefault(); // 阻止表单默认提交行为#}
+    {##}
+    {#        var fileInput = $('.file-upload')[0];#}
+    {#        if (fileInput.files.length > 0) {#}
+    {#            var formData = new FormData(this); // 使用表单元素创建FormData对象#}
+    {##}
+    {#            // 发送AJAX请求上传文件#}
+    {#            $.ajax({#}
+    {#                type: 'POST',#}
+    {#                url: '/path-to-your-upload-view/', // 替换为您的上传处理视图URL#}
+    {#                data: formData,#}
+    {#                processData: false,#}
+    {#                contentType: false,#}
+    {#                success: function(data) {#}
+    {#                    console.log('Image uploaded successfully:', data);#}
+    {#                    // 这里可以更新图片的URL或执行其他成功后的操作#}
+    {#                },#}
+    {#                error: function(jqXHR, textStatus, errorThrown) {#}
+    {#                    console.error('Error uploading image:', textStatus, errorThrown);#}
+    {#                }#}
+    {#            });#}
+    {#        } else {#}
+    {#            // 如果没有文件被上传，可以在这里处理其他逻辑#}
+    {#            console.log('No image file selected for upload.');#}
+    {#        }#}
+    {#    });#}
+    {#});#}
+
 
 {% endblock %}
