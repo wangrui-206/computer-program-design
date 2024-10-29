@@ -83,3 +83,17 @@ def product_update(request, product_id):
 def product_delete(request, product_id):
     Product.objects.filter(id=product_id).delete()
     return redirect('/product/list')
+
+
+
+def product_add(request):
+    if request.method == 'GET':
+        form = ProductUpdateModelForm()
+        return render(request,'product_add.html',{'form':form})
+    else:
+        form = ProductUpdateModelForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('/product/list')
+        else:
+            return render(request, 'product_add.html', {'form': form})

@@ -1,0 +1,65 @@
+{% extends 'layout.html' %}
+{% load static %}
+{% block style %}
+    .file-upload {
+    display: none;
+    }
+{% endblock %}
+{% block content %}
+    <div class="container" style="padding-left: 0;padding-right: 0">
+        <div class="panel panel-default">
+            <div class="panel-heading">商品更改</div>
+
+            <div class="panel panel-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% for item in form %}
+                {% if item.name != 'image' %}
+                        <div class="form-group">
+                            <label for="">{{ item.label }}</label>
+                            {{ item }}
+                            <span style="color:red">
+                                {{ item.errors.0 }}
+
+                            </span>
+                        {% endif %}
+                            {% if item.name == "image" %}
+                                <!-- 图片预览 -->
+                                {% if form.instance.image %}
+                                    <img src="/media/img1.jpg" alt="Current Image"
+                                         style="max-width: 200px; max-height: 200px; cursor:pointer;"
+                                         id="picture">
+{#                                                                            <div>#}
+{#                                                                            <button type="button" class="btn btn-primary" id="btn" >上传文件</button>#}
+{#                                                                            </div>#}
+                                    <input class="file-upload" type="file" placeholder="重选图片" accept="image/*"
+                                           name="image"/>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <input type="submit" value="提交" class="btn-primary btn-lg">
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block js %}
+    <script>
+        $(".file-upload").change(function () {
+                var files = this.files;
+                if (!files.length) {
+                    return;
+                }
+                $("img").attr("src", window.URL.createObjectURL(files[0]))
+            }
+        )
+    </script>
+
+
+
+{% endblock %}

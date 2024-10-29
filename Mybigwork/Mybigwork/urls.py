@@ -28,6 +28,7 @@ urlpatterns = [
     path('product/list/',product.product_list),
     path('product/<int:product_id>/update',product.product_update),
     path('product/<int:product_id>/delete',product.product_delete),
+    path('product/add/',product.product_add)
 ]
 
 
