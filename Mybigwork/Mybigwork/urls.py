@@ -31,6 +31,6 @@ urlpatterns = [
 ]
 
 
-
+# 这个不能动，不然就不显示图片了
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

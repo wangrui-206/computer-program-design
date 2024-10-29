@@ -13,7 +13,9 @@
             <div class="panel panel-body">
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
+
                     {% for item in form %}
+                {% if item.name != 'image' %}
                         <div class="form-group">
                             <label for="">{{ item.label }}</label>
                             {{ item }}
@@ -21,17 +23,18 @@
                                 {{ item.errors.0 }}
 
                             </span>
-                            {% if item.name == "image_path" %}
+                        {% endif %}
+                            {% if item.name == "image" %}
                                 <!-- 图片预览 -->
-                                {% if form.instance.image_path %}
-                                    <img src="{% static '' %}{{ form.instance.image_path }}" alt="Current Image"
+                                {% if form.instance.image %}
+                                    <img src="{{ form.instance.image.url }}" alt="Current Image"
                                          style="max-width: 200px; max-height: 200px; cursor:pointer;"
                                          id="picture">
-                                    {#                                        <div>#}
-                                    {#                                        <button type="button" class="btn btn-primary" id="btn" >上传文件</button>#}
-                                    {#                                        </div>#}
+{#                                                                            <div>#}
+{#                                                                            <button type="button" class="btn btn-primary" id="btn" >上传文件</button>#}
+{#                                                                            </div>#}
                                     <input class="file-upload" type="file" placeholder="重选图片" accept="image/*"
-                                           name="picture"/>
+                                           name="image"/>
                                 {% endif %}
                             {% endif %}
                         </div>
