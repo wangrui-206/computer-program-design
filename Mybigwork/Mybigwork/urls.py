@@ -23,6 +23,7 @@ from django.conf.urls.static import static
 from app01 import views
 from app01.view import product
 from app01.view import admin
+from app01.view import user
 urlpatterns = [
     # path('admin/', admin.site.urls),
     path('home/page/',views.home_page),
@@ -38,6 +39,8 @@ urlpatterns = [
     path('admin/<int:account_number>/delete',admin.admin_delete),
     path('admin/<int:account_number>/update',admin.admin_update),
     path('admin/<int:account_number>/reset',admin.admin_reset),
+
+    path('user/list/',user.user_list),
 ]
 
 

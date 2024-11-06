@@ -22,8 +22,19 @@ class Product(models.Model):
 
 class Admin(models.Model):
     name=models.CharField(max_length=64,default='',verbose_name="用户名")
-    account_number=models.CharField(max_length=11,primary_key=True,verbose_name="手机号")
+    account_number=models.CharField(max_length=11,primary_key=True,verbose_name="账号")
     password=models.CharField(max_length=128,verbose_name="密码") # 密码使用md5加密后再进行存储
+
+
+class User(models.Model):
+    name=models.CharField(max_length=64,verbose_name="昵称",blank=True)
+    account_number=models.CharField(max_length=11,primary_key=True,verbose_name="账号")
+    password=models.CharField(max_length=128,verbose_name="密码")
+
+    def save(self, *args, **kwargs):
+        if not self.name:  # 如果没有输入昵称
+            self.nickname = self.account_number  # 默认昵称为手机号
+        super(User, self).save(*args, **kwargs)  # 调用父类的save方法
 
 
 

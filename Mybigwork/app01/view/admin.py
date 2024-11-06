@@ -15,7 +15,7 @@ def admin_list(request):
     contend={
         'queryset':queryset,
     }
-    return render(request,"admin_list.html",contend)
+    return render(request, "admin/admin_list.html", contend)
 
 class AdminAddModelForm(ModelForm):
     verify_pwd=forms.CharField(widget=forms.PasswordInput,label="确认密码")
@@ -59,14 +59,14 @@ def admin_add(request):
         contend={
             'form':form,
         }
-        return render(request,"admin_add.html",contend)
+        return render(request, "admin/admin_add.html", contend)
     else:
         form = AdminAddModelForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             return redirect('/admin/list')
         else:
-            return render(request, 'admin_add.html', {'form': form})
+            return render(request, 'admin/admin_add.html', {'form': form})
 
 def admin_delete(request,account_number):
     Admin.objects.filter(account_number=account_number).delete()
@@ -100,7 +100,7 @@ def admin_update(request,account_number):
             'form':form,
             'account_number':account_number,
         }
-        return render(request,"admin_update.html",contend)
+        return render(request, "admin/admin_update.html", contend)
 
     else:
         form = AdminUpdateModelForm(request.POST, request.FILES)
@@ -111,7 +111,7 @@ def admin_update(request,account_number):
             return redirect('/admin/list')
         else:
             form=AdminUpdateModelForm(request.POST, request.FILES)
-            return render(request, 'admin_update.html', {'form': form})
+            return render(request, 'admin/admin_update.html', {'form': form})
 
 class AdminResetModelForm(AdminAddModelForm):
     class Meta:
@@ -138,7 +138,7 @@ def admin_reset(request,account_number):
             'form':form,
             'account_number':account_number,
         }
-        return render(request,'admin_reset.html',contend)
+        return render(request, 'admin/admin_reset.html', contend)
     else:
         form = AdminResetModelForm(request.POST, request.FILES)
         if form.is_valid():
@@ -150,4 +150,4 @@ def admin_reset(request,account_number):
                 'form': form,
                 'account_number': account_number,
             }
-            return render(request, 'admin_reset.html', contend)
+            return render(request, 'admin/admin_reset.html', contend)

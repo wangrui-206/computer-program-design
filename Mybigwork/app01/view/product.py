@@ -25,7 +25,7 @@ def product_list(request):
     for item in queryset:
         print(item.image)
 
-    return render(request, 'product_list.html', {'queryset': queryset})
+    return render(request, 'product/product_list.html', {'queryset': queryset})
 
 
 class ProductUpdateModelForm(ModelForm):
@@ -43,7 +43,7 @@ def product_update(request, product_id):
     if request.method == 'GET':
         new_date = Product.objects.filter(id=product_id).first()
         form = ProductUpdateModelForm(instance=new_date)
-        return render(request, 'product_update.html', {'form': form})
+        return render(request, 'product/product_update.html', {'form': form})
 
     if request.method == 'POST':
 
@@ -77,7 +77,7 @@ def product_update(request, product_id):
             return redirect('/product/list')
         else:
             form = ProductUpdateModelForm(instance=new_date)
-            return render(request, 'product_update.html', {'form': form})
+            return render(request, 'product/product_update.html', {'form': form})
 
 
 def product_delete(request, product_id):
@@ -89,16 +89,16 @@ def product_delete(request, product_id):
 def product_add(request):
     if request.method == 'GET':
         form = ProductUpdateModelForm()
-        return render(request,'product_add.html',{'form':form})
+        return render(request, 'product/product_add.html', {'form':form})
     else:
         form = ProductUpdateModelForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             return redirect('/product/list')
         else:
-            return render(request, 'product_add.html', {'form': form})
+            return render(request, 'product/product_add.html', {'form': form})
 
 
 
 def product_purchase(request):
-    return render(request,'product_purchase.html')
+    return render(request, 'product/product_purchase.html')
