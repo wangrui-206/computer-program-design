@@ -22,13 +22,22 @@ from django.conf.urls.static import static
 
 from app01 import views
 from app01.view import product
+from app01.view import admin
 urlpatterns = [
     # path('admin/', admin.site.urls),
     path('home/page/',views.home_page),
     path('product/list/',product.product_list),
     path('product/<int:product_id>/update',product.product_update),
     path('product/<int:product_id>/delete',product.product_delete),
-    path('product/add/',product.product_add)
+    path('product/add/',product.product_add),
+    path('product/purchase/',product.product_purchase),
+
+
+    path('admin/list/',admin.admin_list),
+    path('admin/add/',admin.admin_add),
+    path('admin/<int:account_number>/delete',admin.admin_delete),
+    path('admin/<int:account_number>/update',admin.admin_update),
+    path('admin/<int:account_number>/reset',admin.admin_reset),
 ]
 
 

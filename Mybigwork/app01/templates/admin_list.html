@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+    <div class="container clearfix" style="margin-bottom: 20px">
+        <a href="/admin/add/" style="text-decoration:None">
+            <div style="width: 125px;float: left" class="btn-success btn-lg">
+                添加管理员
+            </div>
+        </a>
+        <div style="float: right;width: 300px">
+            <form action="" method="get">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Search for..." value="{{ search_data }}"
+                           name="q">
+                    <span class="input-group-btn">
+        <button class="btn btn-default" type="submit">
+            <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+        </button>
+      </span>
+
+                </div>
+            </form>
+        </div>
+
+
+    </div>
+    <div class="container panel panel-default" style="padding-left: 0;padding-right: 0">
+        <div class="panel-heading">管理员列表</div>
+        <table class="table table-bordered">
+            <thead>
+            <tr>
+                <th>账号</th>
+                <th>用户名</th>
+                <th>密码</th>
+                <th>操作</th>
+                <th>重置密码</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in queryset %}
+                <tr>
+                    <td>{{ item.account_number }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>******</td>
+                    <td>
+                        <a href="/admin/{{ item.account_number }}/update">
+                            <input type="submit" class="btn-primary" value="编辑"></a>
+                        <a href="/admin/{{ item.account_number }}/delete">
+                            <input type="submit" class="btn-danger" value="删除"></a>
+                    </td>
+                    <td>
+                        <a href="/admin/{{ item.account_number }}/reset">重置密码</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="clearfix container">
+        <ul class="pagination" style="float: left">
+            {{ page_string }}
+
+        </ul>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,153 @@
+import re
+from threading import active_count
+
+from django import forms
+from django.core.exceptions import ValidationError
+from django.forms import ModelForm
+from django.http import HttpResponse
+from django.shortcuts import render, redirect
+from app01.utils.encrypt import md5
+
+from app01.models import Admin
+
+def admin_list(request):
+    queryset=Admin.objects.all()
+    contend={
+        'queryset':queryset,
+    }
+    return render(request,"admin_list.html",contend)
+
+class AdminAddModelForm(ModelForm):
+    verify_pwd=forms.CharField(widget=forms.PasswordInput,label="确认密码")
+
+    class Meta:
+        model=Admin
+        fields=['account_number','name','password',"verify_pwd"]
+        widgets={
+            'password':forms.PasswordInput(attrs={'class':'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super(AdminAddModelForm, self).__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
+
+    def clean_account_number(self):
+        # 正则表达式匹配电话号码：第一位为1，第二位不为2，其余为任意数字，共11位
+        pattern = re.compile(r'^1[^2]\d{9}$')
+        account_number = self.cleaned_data.get('account_number')
+        # 使用正则表达式匹配传入的电话号码
+        if pattern.match(account_number):
+            # 如果匹配成功，返回电话号码（这里已经是标准格式，不需要清理）
+            return account_number
+        else:
+            # 如果不匹配，则报错
+            raise ValidationError("电话号码不符合标准格式")
+
+    def clean_password(self):
+        return md5(self.cleaned_data.get('password'))
+
+    def clean_verify_pwd(self):
+        password=self.cleaned_data.get('password')
+        verify_pwd=md5(self.cleaned_data.get('verify_pwd'))
+        if password != verify_pwd:
+            raise ValidationError("密码不一致！")
+
+def admin_add(request):
+    if request.method == 'GET':
+        form=AdminAddModelForm()
+        contend={
+            'form':form,
+        }
+        return render(request,"admin_add.html",contend)
+    else:
+        form = AdminAddModelForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('/admin/list')
+        else:
+            return render(request, 'admin_add.html', {'form': form})
+
+def admin_delete(request,account_number):
+    Admin.objects.filter(account_number=account_number).delete()
+    return redirect('/admin/list')
+
+class AdminUpdateModelForm(ModelForm):
+    class Meta:
+        model=Admin
+        fields=['name']# 只允许编辑用户名
+        widgets={
+            "account_number":forms.TextInput(attrs={"readonly":"readonly"}),
+        }
+    def __init__(self, *args, **kwargs):
+        super(AdminUpdateModelForm, self).__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
+
+    def clean_name(self):
+        pattern = re.compile('^[a-zA-Z\u4e00-\u9fa5].*')
+        name = self.cleaned_data.get('name')
+        if pattern.match(name):
+            return name
+        else:
+            raise ValidationError("名称格式错误！")
+
+def admin_update(request,account_number):
+    if request.method == 'GET':
+        data=Admin.objects.filter(account_number=account_number).first()
+        form=AdminUpdateModelForm(instance=data)
+        contend={
+            'form':form,
+            'account_number':account_number,
+        }
+        return render(request,"admin_update.html",contend)
+
+    else:
+        form = AdminUpdateModelForm(request.POST, request.FILES)
+        # Admin.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'])
+
+        if form.is_valid():
+            Admin.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'])
+            return redirect('/admin/list')
+        else:
+            form=AdminUpdateModelForm(request.POST, request.FILES)
+            return render(request, 'admin_update.html', {'form': form})
+
+class AdminResetModelForm(AdminAddModelForm):
+    class Meta:
+        model=Admin
+        fields=['password','verify_pwd']
+        widgets = {
+            'password': forms.PasswordInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_password(self):
+        old_password=self.instance.password
+        new_password=md5(self.cleaned_data.get('password'))
+        if old_password==new_password:
+            raise ValidationError("新旧密码不能相同!")
+        else:
+            return new_password
+
+
+def admin_reset(request,account_number):
+    if request.method == 'GET':
+        # data=Admin.objects.filter(account_number=account_number).first()
+        form = AdminResetModelForm()
+        contend={
+            'form':form,
+            'account_number':account_number,
+        }
+        return render(request,'admin_reset.html',contend)
+    else:
+        form = AdminResetModelForm(request.POST, request.FILES)
+        if form.is_valid():
+            Admin.objects.filter(account_number=account_number).update(password=form.cleaned_data['password'])
+            return redirect('/admin/list')
+        else:
+            form=AdminResetModelForm(request.POST, request.FILES)
+            contend = {
+                'form': form,
+                'account_number': account_number,
+            }
+            return render(request, 'admin_reset.html', contend)

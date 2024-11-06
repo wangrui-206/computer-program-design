@@ -10,7 +10,7 @@ from app01.models import Product
 class ProductModelForm(ModelForm):
     class Meta:
         model = Product
-        fields = ['type', 'price', 'sale_volume', 'image_path', 'introduce']
+        fields = ['type', 'price', 'sale_volume','introduce','image']
 
     def __init__(self, *args, **kwargs):
         super(ProductModelForm, self).__init__(*args, **kwargs)
@@ -97,3 +97,8 @@ def product_add(request):
             return redirect('/product/list')
         else:
             return render(request, 'product_add.html', {'form': form})
+
+
+
+def product_purchase(request):
+    return render(request,'product_purchase.html')
