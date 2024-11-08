@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>登录</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
+    {% block css %}
+    {% endblock %}
+
+    <style>
+        .navbar {
+            border-radius: 0;
+        }
+
+        .mypanel {
+            position: fixed; /* 使用fixed定位 */
+            top: 100px; /* 距离顶部10px */
+            width: 30%; /* div的宽度 */
+            margin-left: 35%;
+            margin-right: 35%;
+        }
+
+        {% block style %}
+        {% endblock %}
+    </style>
+</head>
+<body>
+<div class="container mypanel">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            {% block title_name %}
+            {% endblock %}
+        </div>
+
+        <div class="panel panel-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for item in form %}
+                    <div class="form-group">
+                        <label for="">{{ item.label }}</label>
+                        {{ item }}
+                        <span style="color:red">
+                                {{ item.errors.0 }}
+                            </span>
+                    </div>
+                {% endfor %}
+                <input type="submit" value="提交" class="btn-primary btn-lg">
+            </form>
+        </div>
+    </div>
+</div>
+
+<div>
+    {% block content %}{% endblock %}
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.js' %}"></script>
+
+
+{% block js %}
+{% endblock %}
+
+</body>
+</html>

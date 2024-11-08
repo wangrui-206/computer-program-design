@@ -124,7 +124,8 @@ class AdminResetModelForm(AdminAddModelForm):
     def clean_password(self):
         old_password=self.instance.password
         new_password=md5(self.cleaned_data.get('password'))
-        if old_password==new_password:
+        if_same=Admin.objects.filter(account_number=self.instance.account_number,password=new_password)
+        if not if_same:
             raise ValidationError("新旧密码不能相同!")
         else:
             return new_password
@@ -143,6 +144,7 @@ def admin_reset(request,account_number):
         form = AdminResetModelForm(request.POST, request.FILES)
         if form.is_valid():
             Admin.objects.filter(account_number=account_number).update(password=form.cleaned_data['password'])
+            print(form.cleaned_data['password'])
             return redirect('/admin/list')
         else:
             form=AdminResetModelForm(request.POST, request.FILES)
@@ -151,3 +153,116 @@ def admin_reset(request,account_number):
                 'account_number': account_number,
             }
             return render(request, 'admin/admin_reset.html', contend)
+
+
+# class AdminLoginModelForm(ModelForm):
+#     class Meta:
+#         model=Admin
+#         fields=["account_number","password"]
+#         widgets = {
+#             'password': forms.PasswordInput(attrs={'class': 'form-control'}),
+#         }
+#
+#     def __init__(self, *args, **kwargs):
+#         super(AdminLoginModelForm, self).__init__(*args, **kwargs)
+#         for name, field in self.fields.items():
+#             field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
+#
+#     def clean_account_number(self):
+#         account_number=self.cleaned_data.get('account_number')
+#         data=Admin.objects.filter(account_number=account_number).first()
+#         # print(self.account_number)
+#         if not data:
+#             raise ValidationError("账号不存在！")
+#         return account_number
+#
+#     def clean_password(self):
+#         password=self.cleaned_data.get('password')
+#         password=md5(password)
+#         account_number=self.cleaned_data.get('account_number')
+#         trule_pwd=Admin.objects.filter(account_number=account_number,password=password).first()
+#         if not trule_pwd:
+#             raise ValidationError("密码错误！")
+#         else:
+#             return password
+#
+#     def save(self, commit=True):
+#         # 登录时不保存ModelForm实例
+#         return None
+
+# def admin_login(request):
+#     if request.method == 'GET':
+#         form=AdminLoginModelForm()
+#         contend={
+#             'form':form,
+#         }
+#         return render(request,'admin/admin_login.html',contend)
+#     else:
+#         form = AdminLoginModelForm(request.POST, request.FILES)
+#         if form.is_valid():
+#             return redirect('/admin/list')
+#         else:
+#             form=AdminLoginModelForm(request.POST, request.FILES)
+#             return render(request, 'admin/admin_login.html', {'form': form})
+
+
+
+from django.forms import fields,widgets
+from django import forms
+
+class LoginForm(forms.Form):
+    account_number = fields.CharField(
+        required=True,
+        widget=widgets.TextInput(attrs={'placeholder':'请输入账号','label':'账号','class': 'form-control'}),
+        error_messages={'required':'账号不能为空'}
+    )
+    password = fields.CharField(
+        widget=widgets.PasswordInput(attrs={'placeholder': '请输入密码','class': 'form-control'}),
+        required=True,
+        error_messages={'required':'密码不能为空'}
+    )
+
+    def clean(self):
+        account_number = self.cleaned_data.get('account_number')
+        password = self.cleaned_data.get('password')
+        print(password)
+        c = Admin.objects.filter(account_number=account_number,password=password)
+        if_exist=Admin.objects.filter(account_number=account_number)
+        if not if_exist:
+            self.add_error('account_number','账号不存在')
+        if c:
+            return self.cleaned_data
+        else:
+            self.add_error('password','用户名或密码不一致')
+            return None
+    def clean_account_number(self):
+        account_number=self.cleaned_data.get('account_number')
+        data=Admin.objects.filter(account_number=account_number).first()
+        if not data:
+            self.add_error('account_number', '账号不存在')
+            return None
+        else:
+            return account_number
+
+    def clean_password(self):
+        password=md5(self.cleaned_data.get('password'))
+        print('pass',password)
+        return password
+
+
+def admin_login(request):
+    if request.method == 'POST':
+        obj = LoginForm(request.POST)
+        if obj.is_valid():
+            account_number = obj.cleaned_data['account_number']
+            password=obj.cleaned_data['password']
+            print(password)
+            namefilter = Admin.objects.filter(account_number=account_number, password=password).first()
+            print(namefilter)
+            if namefilter:
+                return redirect('/admin/list')
+        else:
+            print(obj.errors.as_data())
+    else:
+        obj = LoginForm()
+    return render(request, 'admin/admin_login.html', {'form': obj})
