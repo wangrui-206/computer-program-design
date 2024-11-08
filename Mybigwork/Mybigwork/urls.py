@@ -42,6 +42,11 @@ urlpatterns = [
     path('admin/login/',admin.admin_login),
 
     path('user/list/',user.user_list),
+    path('user/add/',user.user_add),
+    path('user/<int:account_number>/delete/',user.user_delete),
+    path('user/<int:account_number>/update/',user.user_update),
+
+    path('user/<int:account_number>/suspension_or_unblock',user.user_suspension_or_unblock)
 ]
 
 

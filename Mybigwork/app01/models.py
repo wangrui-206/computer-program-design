@@ -25,11 +25,15 @@ class Admin(models.Model):
     account_number=models.CharField(max_length=11,primary_key=True,verbose_name="账号")
     password=models.CharField(max_length=128,verbose_name="密码") # 密码使用md5加密后再进行存储
 
-
 class User(models.Model):
     name=models.CharField(max_length=64,verbose_name="昵称",blank=True)
     account_number=models.CharField(max_length=11,primary_key=True,verbose_name="账号")
     password=models.CharField(max_length=128,verbose_name="密码")
+    staus_choices=(
+        (0,'正常'),
+        (1,'封号')
+    )
+    status=models.IntegerField(choices=staus_choices,default=0)
 
     def save(self, *args, **kwargs):
         if not self.name:  # 如果没有输入昵称

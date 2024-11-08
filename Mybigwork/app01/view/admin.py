@@ -249,7 +249,6 @@ class LoginForm(forms.Form):
         print('pass',password)
         return password
 
-
 def admin_login(request):
     if request.method == 'POST':
         obj = LoginForm(request.POST)
@@ -266,3 +265,7 @@ def admin_login(request):
     else:
         obj = LoginForm()
     return render(request, 'admin/admin_login.html', {'form': obj})
+
+
+
+

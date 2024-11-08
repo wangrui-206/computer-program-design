@@ -2,7 +2,7 @@
 
 {% block content %}
     <div class="container clearfix" style="margin-bottom: 20px">
-        <a href="/admin/add/" style="text-decoration:None">
+        <a href="/user/add/" style="text-decoration:None">
             <div style="width: 125px;float: left" class="btn-success btn-lg">
                 添加用户
             </div>
@@ -25,7 +25,7 @@
 
     </div>
     <div class="container panel panel-default" style="padding-left: 0;padding-right: 0">
-        <div class="panel-heading">管理员列表</div>
+        <div class="panel-heading">用户列表</div>
         <table class="table table-bordered">
             <thead>
             <tr>
@@ -33,23 +33,28 @@
                 <th>用户名</th>
                 <th>密码</th>
                 <th>操作</th>
-                <th>重置密码</th>
+                <th>账号操作</th>
             </tr>
             </thead>
             <tbody>
             {% for item in queryset %}
-                <tr>
+                <tr id="user-{{ item.account_number }}">
                     <td>{{ item.account_number }}</td>
                     <td>{{ item.name }}</td>
                     <td>******</td>
                     <td>
-                        <a href="/admin/{{ item.account_number }}/update">
+                        <a href="/user/{{ item.account_number }}/update">
                             <input type="submit" class="btn-primary" value="编辑"></a>
-                        <a href="/admin/{{ item.account_number }}/delete">
+                        <a href="/user/{{ item.account_number }}/delete">
                             <input type="submit" class="btn-danger" value="删除"></a>
                     </td>
                     <td>
-                        <a href="/admin/{{ item.account_number }}/reset">重置密码</a>
+                        <a href="/user/{{ item.account_number }}/suspension_or_unblock"  style="text-decoration: none">
+                            <input type="button" class="btn-danger" data-account="{{ item.account_number }}"
+                                   style="display: none" value="封号">
+                            <input type="button" class="btn-success" data-account="{{ item.account_number }}"
+                                   style="display: none" value="解封">
+                        </a>
                     </td>
                 </tr>
             {% endfor %}
@@ -64,5 +69,33 @@
 
         </ul>
     </div>
+
+{% endblock %}
+
+
+{% block js %}
+    <script>
+        var usersData = JSON.parse('{{ users_json|safe }}');
+
+        usersData.forEach(function (item) {
+            var status = item.fields.status; // 获取用户状态
+            var accountNumber = item.pk; // 获取用户的账号，这里使用 pk 作为账号
+            var inputs = document.querySelectorAll('a input[data-account="' + accountNumber + '"]'); // 选择所有匹配的 input 元素
+
+            inputs.forEach(function (input) {
+                // 根据 input 的类名和用户状态来决定是否显示
+                if (input.classList.contains('btn-danger') && status === 0) {
+                    // 如果状态是 0（假设为封号状态），显示封号按钮
+                    input.style.display = 'inline';
+                } else if (input.classList.contains('btn-success') && status === 1) {
+                    // 如果状态是 1（假设为正常状态），显示解封按钮
+                    input.style.display = 'inline';
+                } else {
+                    // 其他情况下隐藏按钮
+                    input.style.display = 'none';
+                }
+            });
+        });
+    </script>
 
 {% endblock %}
