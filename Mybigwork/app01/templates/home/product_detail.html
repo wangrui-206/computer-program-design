@@ -1,0 +1,48 @@
+{% extends 'home/home.html' %}
+{% load static %}
+
+{% block style %}
+<style>
+.product-image-container {
+    height: 500px; 
+    overflow: hidden; 
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s;
+    object-fit: contain; 
+    position: relative; 
+}
+
+.product-info {
+    height: 100%; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- 图片列 -->
+        <div class="col-md-6 product-image-container">
+            <img src="{{ product.image.url }}" alt="{{ product.type }}" class="product-image">
+        </div>
+        <!-- 文字列 -->
+        <div class="col-md-6">
+            <div class="product-info">
+                <h1>{{ product.introduce }}</h1>
+                <h2 style="color: #ff9076;">￥{{ product.price }}</h2>
+                <h4 style="color: #515151;">已售{{ product.sale_volume }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

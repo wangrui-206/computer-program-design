@@ -24,9 +24,15 @@ from app01 import views
 from app01.view import product
 from app01.view import admin
 from app01.view import user
+from app01.view import account
 urlpatterns = [
     # path('admin/', admin.site.urls),
     path('home/page/',views.home_page),
+    path('product/<int:pk>/', views.product_detail, name='product_detail'),
+    path('home/products/', views.home_products,name='home_products'),
+
+    path('login/', account.login),
+
     path('product/list/',product.product_list),
     path('product/<int:product_id>/update',product.product_update),
     path('product/<int:product_id>/delete',product.product_delete),

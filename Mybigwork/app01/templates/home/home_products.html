@@ -1,0 +1,60 @@
+{% extends 'home/home.html' %}
+{% load static %}
+{% block style %}
+    .thumbnail {
+    width: 100%; /* 使略缩图宽度充满其父容器 */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* 默认阴影效果 */
+    transition: transform 0.3s ease, box-shadow 0.3s; /* 鼠标悬停时的阴影和变换过渡效果 */
+    border-radius: 5px; /* 添加圆角 */
+    overflow: hidden; /* 防止内容溢出 */
+    }
+    .thumbnail:hover {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); /* 鼠标悬停时的阴影 */
+    transform: scale(1.05); /* 鼠标悬停时略缩图放大 */
+    }
+    .thumbnail img {
+    width: 250px;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+    border-radius: 5px;
+    transition: transform 0.3s ease; /* 图片变换过渡效果 */
+    }
+    .thumbnail:hover img {
+    transform: scale(1.05); /* 鼠标悬停时图片放大 */
+    }
+
+
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row mx-auto" style="max-width: 1400px;">
+            {% for product in products %}
+                <div class="col-sm-6 col-md-3">
+                    <a href="{% url 'product_detail' product.id %}" style="text-decoration: none;">
+                        <div class="thumbnail">
+                            <img src="{{ product.image.url }}" alt="{{ product.introduce }}">
+                            <div class="caption text-center">
+                                <h4>{{ product.introduce|truncatechars:12 }}</h4>
+                                <h4 style="color: #ff9076;">￥{{ product.price }}</h4>
+                                <h5>已售{{ product.sale_volume }}</h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!-- 在每4个商品后闭合并开启新行 -->
+                {% if forloop.counter|divisibleby:4 %}
+                    </div>
+                    <div class="row mx-auto" style="max-width: 1400px;">
+                {% endif %}
+            {% endfor %}
+            <!-- 如果商品总数不是4的倍数，闭合最后一个row -->
+            {% if not forloop.counter|divisibleby:4 %}
+                </div>
+            {% endif %}
+    </div>
+    </div>
+{% endblock %}
+

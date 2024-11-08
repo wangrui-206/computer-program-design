@@ -27,7 +27,6 @@ def user_list(request):
     queryset = User.objects.all()
     # 将 queryset 序列化为 JSON 格式
     users_json = serialize('json', queryset)
-    print(users_json)
     contend={
         'queryset': queryset,
         'users_json': users_json,
@@ -143,7 +142,7 @@ def user_update(request,account_number):
 def user_suspension_or_unblock(request,account_number):
     data=User.objects.filter(account_number=account_number).first().status
     User.objects.filter(account_number=account_number).update(status=1-data)
-
     return redirect('/user/list')
+
 
 
