@@ -13,6 +13,72 @@
             border-radius: 0;
         }
 
+        /* 登录容器样式 */
+        .login-container {
+            display: flex; /* 使用 flex 布局 */
+            justify-content: center; /* 水平居中 */
+            align-items: center; /* 垂直居中 */
+            height: 100%; /* 设置容器高度为 100% */
+        }
+
+        /* 按钮样式 */
+        #login {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 15px;
+            align-items: center; /* 垂直居中 */
+            display: flex; /* 使用 flex 布局 */
+            justify-content: center; /* 水平居中 */
+            height: 100%; /* 设置容器高度为 100% */
+
+        }
+
+        /* 鼠标悬停时的样式 */
+        #login:hover {
+            color: #0056b3;
+        }
+
+        /* 遮罩层 */
+        .alert {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, .5);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000; /* 高的z-index值 */
+
+
+        }
+
+        .alert-body {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px 40px;
+            border: 1px solid #888;
+            width: 30%;
+            {#border-radius: 5px;#}
+            box-shadow: 5px 5px 20px #5e5e5e;
+
+
+        }
+
+        .alert-body h2 {
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .alert-body input{
+            margin-top: 10px;
+        }
+
         {% block style %}
         {% endblock %}
     </style>
@@ -43,8 +109,11 @@
             </ul>
 
             <ul class="nav navbar-nav navbar-right">
-                <li><a href="#">你好</a></li>
-                <li><a href="/admin/login/">管理员登录</a></li>
+                {#                <li><a href="#">你好</a></li>#}
+                <li class="login-container">
+                    <input type="button" id="login" value="管理员登录">
+                </li>
+
                 <li class="dropdown">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
                        aria-expanded="false">用户名 <span class="caret"></span></a>
@@ -63,16 +132,27 @@
     </div><!-- /.container-fluid -->
 </nav>
 
-{#    <div class="container">#}
-{#        <form method="GET">#}
-{#            <input name="search"#}
-{#                   style="position:relative;display:inline-block;width:45%;border-radius:10px;"#}
-{#                   type="text" class="form-control" placeholder="请输入搜索文字">#}
-{#            <button style="border-radius:0;border:0" class="btn btn-default" type="submit">#}
-{#                <span class="glyphicon glyphicon-search" aria-hidden="true"></span>#}
-{#            </button>#}
-{#        </form>#}
-{#    </div>#}
+{#登录弹窗#}
+<div class="alert">
+    <div class="alert-body">
+        <h2>管理员登录</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for item in form %}
+                <div class="form-group">
+                    <label for="">{{ item.label }}</label>
+                    {{ item }}
+                    <span style="color:red">
+                                {{ item.errors.0 }}
+                            </span>
+                </div>
+            {% endfor %}
+            <input type="submit" value="提交" class="btn btn-primary" id="admin_submit">
+        </form>
+    </div>
+
+</div>
+
 
 <div>
     {% block content %}{% endblock %}
@@ -80,6 +160,31 @@
 
 <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
 <script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.js' %}"></script>
+
+
+<script>
+    let btn = document.querySelector('#login');
+    // 获得弹窗
+    let alertEl = document.querySelector('.alert');
+    let alert_body = document.querySelector('.alert-body')
+
+    btn.onclick = function (event) {
+        // 阻止事件冒泡到 window 对象
+        event.stopPropagation();
+        alertEl.style.display = 'flex';
+    };
+
+    // 点击模态窗口外部时关闭弹窗
+    window.onclick = function (event) {
+        // 检查点击事件的目标是否是弹窗元素或者弹窗的子元素
+        // 以及点击事件的目标是否不是登录按钮
+        if (alert_body !== event.target && !alert_body.contains(event.target) && event.target !== btn) {
+            alertEl.style.display = "none";
+        }
+    };
+</script>
+
+
 
 
 {% block js %}

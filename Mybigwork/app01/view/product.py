@@ -16,17 +16,49 @@ class ProductModelForm(ModelForm):
         super(ProductModelForm, self).__init__(*args, **kwargs)
 
 
+from app01.view.admin import LoginForm
+from app01.models import Admin
+from app01.utils.pagination import  Pagination
 def product_list(request):
-    data_list = {}
-    search_data = request.GET.get('q', "")
-    if search_data:
-        data_list["introduce__contains"] = search_data
-    queryset = Product.objects.filter(**data_list)
-    for item in queryset:
-        print(item.image)
+    if request.method == "GET":
 
-    return render(request, 'product/product_list.html', {'queryset': queryset})
+        data_list = {}
+        search_data = request.GET.get('q', "")
+        if search_data:
+            data_list["introduce__contains"] = search_data
+        queryset = Product.objects.filter(**data_list)
 
+        page_object = Pagination(request, queryset,page_size=10)
+        page_queryset = page_object.page_queryset
+
+        page_string = page_object.html()
+        form = LoginForm()
+        contend = {
+            "queryset": page_queryset,
+            "search_data": search_data,
+            "page_string": page_string,
+            "form": form,
+        }
+
+
+
+        # contend={
+        #     'queryset':queryset,
+        #     'form':form,
+        # }
+
+        return render(request, 'product/product_list.html',contend)
+
+    else:
+        obj = LoginForm(request.POST)
+        if obj.is_valid():
+            account_number = obj.cleaned_data['account_number']
+            password = obj.cleaned_data['password']
+            namefilter = Admin.objects.filter(account_number=account_number, password=password).first()
+            if namefilter:
+                return redirect('/product/list')
+        else:
+            print(obj.errors.as_data())
 
 class ProductUpdateModelForm(ModelForm):
     class Meta:

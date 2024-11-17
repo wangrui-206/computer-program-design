@@ -213,10 +213,12 @@ from django import forms
 class LoginForm(forms.Form):
     account_number = fields.CharField(
         required=True,
+        label='账号',
         widget=widgets.TextInput(attrs={'placeholder':'请输入账号','label':'账号','class': 'form-control'}),
         error_messages={'required':'账号不能为空'}
     )
     password = fields.CharField(
+        label="密码",
         widget=widgets.PasswordInput(attrs={'placeholder': '请输入密码','class': 'form-control'}),
         required=True,
         error_messages={'required':'密码不能为空'}
@@ -255,7 +257,6 @@ def admin_login(request):
         if obj.is_valid():
             account_number = obj.cleaned_data['account_number']
             password=obj.cleaned_data['password']
-            print(password)
             namefilter = Admin.objects.filter(account_number=account_number, password=password).first()
             print(namefilter)
             if namefilter:
