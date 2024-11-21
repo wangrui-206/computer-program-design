@@ -1,66 +1,66 @@
-<!DOCTYPE html>
 {% load static %}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>登录</title>
+    <title>Login</title>
     <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
-    {% block css %}
-    {% endblock %}
-
     <style>
-        .navbar {
-            border-radius: 0;
+        body {
+            /* 设置背景图 */
+            background-image: url('{% static 'img/GiantCurtain/image4.jpg' %}');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-color: #f8f8f8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 垂直方向上没有滚动条 */
+            overflow-y: hidden;
         }
 
-        .mypanel {
-            position: fixed; /* 使用fixed定位 */
-            top: 100px; /* 距离顶部10px */
-            width: 30%; /* div的宽度 */
-            margin-left: 35%;
-            margin-right: 35%;
+        .account {
+            width: 400px;
+            border: 1px solid #dddddd;
+            border-radius: 5px;
+            box-shadow: 5px 5px 20px #aaa;
+            margin: 100px auto;
+            padding: 20px 40px;
+            background-color: white; /* 表单背景色 */
+            opacity: 0.85; /* 表单背景透明度 */
         }
 
-        {% block style %}
-        {% endblock %}
+        .account h2 {
+            margin-top: 10px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
-<div class="container mypanel">
-    <div class="panel panel-default">
-        <div class="panel-heading">
-            {% block title_name %}
-            {% endblock %}
-        </div>
 
-        <div class="panel panel-body">
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                {% for item in form %}
-                    <div class="form-group">
-                        <label for="">{{ item.label }}</label>
-                        {{ item }}
-                        <span style="color:red">
-                                {{ item.errors.0 }}
-                            </span>
-                    </div>
-                {% endfor %}
-                <input type="submit" value="提交" class="btn-primary btn-lg">
-            </form>
+<div class="account">
+    <h2>管理员登录</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+            <label>账号</label>
+            {{ form.account_number }}
+            <span style="color: red;">{{ form.account_number.errors.0 }}</span>
         </div>
-    </div>
+        <div class="form-group">
+            <label>密码</label>
+            {{ form.password }}
+            <span style="color: red;">{{ form.password.errors.0 }}</span>
+        </div>
+        <div>
+            <a href="/admin/register/" target="_blank">无账号，点击注册</a>
+        </div>
+        <input type="submit" value="登录" class="btn btn-primary" style="margin-top: 10px">
+    </form>
 </div>
 
-<div>
-    {% block content %}{% endblock %}
-</div>
-
-<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
-<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.js' %}"></script>
-
-
-{% block js %}
-{% endblock %}
 
 </body>
 </html>

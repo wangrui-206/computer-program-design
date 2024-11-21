@@ -64,8 +64,7 @@
             padding: 20px 40px;
             border: 1px solid #888;
             width: 30%;
-            {#border-radius: 5px;#}
-            box-shadow: 5px 5px 20px #5e5e5e;
+        {#border-radius: 5px;#} box-shadow: 5px 5px 20px #5e5e5e;
 
 
         }
@@ -74,8 +73,8 @@
             margin-top: 10px;
             text-align: center;
         }
-        
-        .alert-body input{
+
+        .alert-body input {
             margin-top: 10px;
         }
 
@@ -110,19 +109,22 @@
 
             <ul class="nav navbar-nav navbar-right">
                 {#                <li><a href="#">你好</a></li>#}
-                <li class="login-container">
-                    <input type="button" id="login" value="管理员登录">
-                </li>
-
+{#                <li class="login-container">#}
+{#                    <input type="button" id="login" value="管理员登录/注册">#}
+{#                </li>#}
+{#                #}
+{#                <li>#}
+{#                    <a href="/admin/login/">管理员登录/注册</a>#}
+{#                </li>#}
                 <li class="dropdown">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
-                       aria-expanded="false">用户名 <span class="caret"></span></a>
+                       aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
                     <ul class="dropdown-menu">
                         <li><a href="#">Action</a></li>
                         <li><a href="#">Another action</a></li>
                         <li><a href="#">Something else here</a></li>
                         <li role="separator" class="divider"></li>
-                        <li><a href="#">Separated link</a></li>
+                        <li><a href="/admin/logout/">注销</a></li>
                     </ul>
                 </li>
             </ul>
@@ -147,6 +149,9 @@
                             </span>
                 </div>
             {% endfor %}
+            <div>
+                <a href="/admin/register/" target="_blank">无账号，点击注册</a>
+            </div>
             <input type="submit" value="提交" class="btn btn-primary" id="admin_submit">
         </form>
     </div>
@@ -183,9 +188,6 @@
         }
     };
 </script>
-
-
-
 
 {% block js %}
 {% endblock %}

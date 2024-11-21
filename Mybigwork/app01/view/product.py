@@ -1,6 +1,7 @@
 import os
 
 from django.forms import ModelForm
+from django.http import HttpResponse
 from django.shortcuts import render, redirect
 
 from Mybigwork import settings
@@ -32,20 +33,13 @@ def product_list(request):
         page_queryset = page_object.page_queryset
 
         page_string = page_object.html()
-        form = LoginForm()
+        # form = LoginForm()
         contend = {
             "queryset": page_queryset,
             "search_data": search_data,
             "page_string": page_string,
-            "form": form,
+            # "form": form,
         }
-
-
-
-        # contend={
-        #     'queryset':queryset,
-        #     'form':form,
-        # }
 
         return render(request, 'product/product_list.html',contend)
 
@@ -56,9 +50,14 @@ def product_list(request):
             password = obj.cleaned_data['password']
             namefilter = Admin.objects.filter(account_number=account_number, password=password).first()
             if namefilter:
+                request.session['info'] = {
+                    'account_number': namefilter.account_number,
+                } # 更新cookie
                 return redirect('/product/list')
-        else:
-            print(obj.errors.as_data())
+
+
+
+
 
 class ProductUpdateModelForm(ModelForm):
     class Meta:

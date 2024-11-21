@@ -235,7 +235,7 @@ class LoginForm(forms.Form):
         if c:
             return self.cleaned_data
         else:
-            self.add_error('password','用户名或密码不一致')
+            self.add_error('password','密码错误！')
             return None
     def clean_account_number(self):
         account_number=self.cleaned_data.get('account_number')
@@ -248,7 +248,6 @@ class LoginForm(forms.Form):
 
     def clean_password(self):
         password=md5(self.cleaned_data.get('password'))
-        print('pass',password)
         return password
 
 def admin_login(request):
@@ -258,8 +257,11 @@ def admin_login(request):
             account_number = obj.cleaned_data['account_number']
             password=obj.cleaned_data['password']
             namefilter = Admin.objects.filter(account_number=account_number, password=password).first()
-            print(namefilter)
             if namefilter:
+                request.session['info'] = {
+                    'account_number': namefilter.account_number,
+                    'name': namefilter.name,
+                }
                 return redirect('/admin/list')
         else:
             print(obj.errors.as_data())
@@ -267,6 +269,27 @@ def admin_login(request):
         obj = LoginForm()
     return render(request, 'admin/admin_login.html', {'form': obj})
 
+
+def admin_register(request):
+    if request.method == 'GET':
+        form = AdminAddModelForm()
+        contend = {
+            'form': form,
+        }
+        return render(request, "admin/admin_register.html", contend)
+    else:
+        form = AdminAddModelForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('/product/list')
+        else:
+            return render(request, 'admin/admin_register.html', {'form': form})
+
+
+def admin_logout(request):
+    """管理员注销"""
+    request.session.clear()
+    return redirect('/product/list')
 
 
 

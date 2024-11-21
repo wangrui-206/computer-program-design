@@ -46,6 +46,8 @@ urlpatterns = [
     path('admin/<int:account_number>/update',admin.admin_update),
     path('admin/<int:account_number>/reset',admin.admin_reset),
     path('admin/login/',admin.admin_login),
+    path('admin/logout/',admin.admin_logout),
+    path('admin/register/',admin.admin_register),
 
     path('user/list/',user.user_list),
     path('user/add/',user.user_add),
