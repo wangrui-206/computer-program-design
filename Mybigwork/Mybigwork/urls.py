@@ -25,6 +25,8 @@ from app01.view import product
 from app01.view import admin
 from app01.view import user
 from app01.view import account
+from app01.view import image_code_create
+
 urlpatterns = [
     # path('admin/', admin.site.urls),
     path('home/page/',views.home_page),
@@ -54,7 +56,9 @@ urlpatterns = [
     path('user/<int:account_number>/delete/',user.user_delete),
     path('user/<int:account_number>/update/',user.user_update),
 
-    path('user/<int:account_number>/suspension_or_unblock',user.user_suspension_or_unblock)
+    path('user/<int:account_number>/suspension_or_unblock',user.user_suspension_or_unblock),
+
+    path('image/code/',image_code_create.image_code),
 ]
 
 

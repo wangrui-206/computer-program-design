@@ -54,6 +54,21 @@
             {{ form.password }}
             <span style="color: red;">{{ form.password.errors.0 }}</span>
         </div>
+
+        <div class="form-group">
+            <label for="id_code">图片验证码</label>
+            <div class="row">
+                <div class="col-xs-7">
+                    {{ form.code }}
+                    <span style="color: red;">{{ form.code.errors.0 }}</span>
+                </div>
+                <div class="col-xs-5">
+                    <img src="/image/code/" id="image_code">
+                </div>
+            </div>
+        </div>
+
+
         <div>
             <a href="/admin/register/" target="_blank">无账号，点击注册</a>
         </div>

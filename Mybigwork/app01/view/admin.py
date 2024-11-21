@@ -223,6 +223,12 @@ class LoginForm(forms.Form):
         required=True,
         error_messages={'required':'密码不能为空'}
     )
+    code=forms.CharField(
+        label="验证码",
+        widget=forms.TextInput(attrs={'placeholder': '请输入图片验证码','class': 'form-control'}),
+        required=True,
+        error_messages={'required': '验证码不能为空'}
+    )
 
     def clean(self):
         account_number = self.cleaned_data.get('account_number')
@@ -250,10 +256,24 @@ class LoginForm(forms.Form):
         password=md5(self.cleaned_data.get('password'))
         return password
 
+
+
+
+
 def admin_login(request):
     if request.method == 'POST':
         obj = LoginForm(request.POST)
         if obj.is_valid():
+            print("obj",obj.cleaned_data)
+            # 验证码校验
+            input_code=obj.cleaned_data.pop('code')
+            code=request.session.get('image_code',"")
+            print("code",code)
+            print(input_code)
+            if input_code.upper() != code.upper():
+                print("验证码错误")
+                obj.add_error("code","验证码错误")
+                return render(request, 'admin/admin_login.html', {'form': obj})
             account_number = obj.cleaned_data['account_number']
             password=obj.cleaned_data['password']
             namefilter = Admin.objects.filter(account_number=account_number, password=password).first()
@@ -262,6 +282,8 @@ def admin_login(request):
                     'account_number': namefilter.account_number,
                     'name': namefilter.name,
                 }
+                # 重新设置超时时间(7天)
+                request.session.set_expiry(60*60*24*7)
                 return redirect('/admin/list')
         else:
             print(obj.errors.as_data())
