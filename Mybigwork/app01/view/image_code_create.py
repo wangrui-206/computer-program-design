@@ -1,4 +1,5 @@
 from django.http import HttpResponse
+from django.shortcuts import render, redirect
 
 from app01.utils.image_code import check_code
 from io import BytesIO
@@ -14,3 +15,7 @@ def image_code(request):
     img.save(stream,"png")
     stream.getvalue()
     return HttpResponse(stream.getvalue())
+
+
+def text(request):
+    return render(request,'textpachong.html')

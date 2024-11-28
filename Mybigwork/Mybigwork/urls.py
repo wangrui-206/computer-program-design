@@ -59,6 +59,9 @@ urlpatterns = [
     path('user/<int:account_number>/suspension_or_unblock',user.user_suspension_or_unblock),
 
     path('image/code/',image_code_create.image_code),
+
+
+    path('text/',image_code_create.text)
 ]
 
 

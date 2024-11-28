@@ -15,7 +15,6 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
@@ -26,7 +25,6 @@ SECRET_KEY = 'django-insecure-%a2eh3efqfpv6r+f@^i1@ttsww^(1y)2g4oecqnd64a_^+=&37
 DEBUG = True
 
 ALLOWED_HOSTS = []
-
 
 # Application definition
 
@@ -64,6 +62,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'django.template.context_processors.media',
             ],
         },
     },
@@ -71,21 +70,19 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Mybigwork.wsgi.application'
 
-
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'mybigwork',
-        'USER': 'root',
+        'NAME': 'mydata',
+        'USER': 'wang',
         'PASSWORD': '206166',
-        'HOST': '127.0.0.1',
+        'HOST': '154.8.227.102',
         'PORT': '3306',
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -105,7 +102,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 
@@ -117,25 +113,35 @@ USE_I18N = True
 
 USE_TZ = True
 
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR,'app01/static/')
+    os.path.join(BASE_DIR, 'app01/static/')
 ]
 
+# # 设置图片存储路径，用于存储传上来的图片
+# MEDIA_URL = '/media/'
+# MEDIA_ROOT=os.path.join(BASE_DIR,'media')
 
-# 设置图片存储路径，用于存储传上来的图片
-MEDIA_URL = '/media/'
-MEDIA_ROOT=os.path.join(BASE_DIR,'media')
 
+COS_CONFIG = {
+    'secret_id': '1332012864',  # 替换为您的SecretId
+    'secret_key': 'AKIDc7TwTwGPPDqaHuOhrxvhM1XqcFl7H5g7',  # 替换为您的SecretKey
+    'region': 'ap-beijing',  # 替换为您的存储桶所在地域
+    'bucket': 'images-1332012864',  # 替换为您的存储桶名称
+    'folder': 'images/',  # 替换为您在存储桶中存放图片的文件夹
+}
+
+# 设置媒体文件存储路径
+MEDIA_URL = 'https://images-1332012864.cos.ap-beijing.myqcloud.com/images/'
+
+# 由于媒体文件现在存储在云上，MEDIA_ROOT不再指向本地路径
+# MEDIA_ROOT不再需要设置，或者设置为None
+MEDIA_ROOT = None
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-
-
