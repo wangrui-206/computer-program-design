@@ -97,7 +97,8 @@
                     <div class="col-sm-6 col-md-3">
                         <a href="{% url 'product_detail' product.id %}" style="text-decoration: none;">
                             <div class="thumbnail">
-                                <img src="{{ product.image.url }}" alt="{{ product.introduce }}">
+{#                                <img src="{{ product.image.url }}" alt="{{ product.introduce }}">#}
+                                <img src="{{ MEDIA_URL }}{{ product.image }}.jpg" alt="{{ product.introduce }}">
                                 <div class="caption text-center">
                                     <h4>{{ product.introduce|truncatechars:12 }}</h4>
                                     <h4 style="color: #ff9076;">￥{{ product.price }}</h4>
