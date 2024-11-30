@@ -2,8 +2,7 @@ from tkinter import image_types
 from .models import Product
 from django.http import HttpResponse
 from django.shortcuts import render
-from django.shortcuts import get_object_or_404, render
-
+from django.shortcuts import get_object_or_404, render,redirect
 # Create your views here.
 
 from app01.models import Product
@@ -27,3 +26,8 @@ def product_detail(request, pk):
 
     # 将产品实例传递给模板
     return render(request, 'home/product_detail.html', {'product': product})
+
+
+def logout(request):
+    request.session.clear()
+    return redirect('/home/page')

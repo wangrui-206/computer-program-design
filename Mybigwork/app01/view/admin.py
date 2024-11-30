@@ -314,10 +314,10 @@ def admin_register(request):
             return render(request, 'admin/admin_register.html', {'form': form})
 
 
-def admin_logout(request):
-    """管理员注销"""
-    request.session.clear()
-    return redirect('/product/list')
+# def admin_logout(request):
+#     """管理员注销"""
+#     request.session.clear()
+#     return redirect('/product/list')
 
 
 
