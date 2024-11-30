@@ -57,6 +57,8 @@ urlpatterns = [
     path('user/<int:account_number>/update/',user.user_update),
 
     path('user/<int:account_number>/suspension_or_unblock',user.user_suspension_or_unblock),
+    path('user/login/',user.user_login),
+    path('user/register/',user.user_register),
 
     path('image/code/',image_code_create.image_code),
 

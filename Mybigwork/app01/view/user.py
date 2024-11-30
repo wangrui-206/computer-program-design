@@ -144,5 +144,103 @@ def user_suspension_or_unblock(request,account_number):
     User.objects.filter(account_number=account_number).update(status=1-data)
     return redirect('/user/list')
 
+from django.forms import fields,widgets
+from django import forms
+class LoginForm(forms.Form):
+    account_number = fields.CharField(
+        required=True,
+        label='账号',
+        widget=widgets.TextInput(attrs={'placeholder':'请输入账号','label':'账号','class': 'form-control'}),
+        error_messages={'required':'账号不能为空'}
+    )
+    password = fields.CharField(
+        label="密码",
+        widget=widgets.PasswordInput(attrs={'placeholder': '请输入密码','class': 'form-control'}),
+        required=True,
+        error_messages={'required':'密码不能为空'}
+    )
+    code=forms.CharField(
+        label="验证码",
+        widget=forms.TextInput(attrs={'placeholder': '请输入图片验证码','class': 'form-control'}),
+        required=True,
+        error_messages={'required': '验证码不能为空'}
+    )
+
+    def clean(self):
+        account_number = self.cleaned_data.get('account_number')
+        password = self.cleaned_data.get('password')
+        print(password)
+        c = User.objects.filter(account_number=account_number,password=password)
+        if_exist=User.objects.filter(account_number=account_number)
+        if not if_exist:
+            self.add_error('account_number','账号不存在')
+        if c:
+            return self.cleaned_data
+        else:
+            self.add_error('password','密码错误！')
+            return None
+    def clean_account_number(self):
+        account_number=self.cleaned_data.get('account_number')
+        data=User.objects.filter(account_number=account_number).first()
+        if not data:
+            self.add_error('account_number', '账号不存在')
+            return None
+        else:
+            return account_number
+
+    def clean_password(self):
+        password=md5(self.cleaned_data.get('password'))
+        return password
+def user_login(request):
+    if request.method == 'POST':
+        obj = LoginForm(request.POST)
+        if obj.is_valid():
+            # print("obj", obj.cleaned_data)
+            # 验证码校验
+            input_code = obj.cleaned_data.pop('code')
+            code = request.session.get('image_code', "")
+            if input_code.upper() != code.upper():
+                # print("验证码错误")
+                obj.add_error("code", "验证码错误")
+                return render(request, 'admin/admin_login.html', {'form': obj})
+            account_number = obj.cleaned_data['account_number']
+            password = obj.cleaned_data['password']
+            namefilter = User.objects.filter(account_number=account_number, password=password).first()
+            if namefilter:
+                request.session['info'] = {
+                    'account_number': namefilter.account_number,
+                    'name': namefilter.name,
+                    'is_staff': namefilter.is_staff,
+                }
+                # 重新设置超时时间(7天)
+                request.session.set_expiry(60 * 60 * 24 * 7)
+                return redirect('/home/page')
+        else:
+            print(obj.errors.as_data())
+    else:
+        obj = LoginForm()
+    return render(request, 'user/user_login.html', {'form': obj})
 
 
+
+
+def user_register(request):
+
+    if request.method == 'GET':
+        form = UserAddForm()
+        contend = {
+            'form': form,
+        }
+        return render(request, "user/user_register.html", contend)
+    else:
+        form = UserAddForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            request.session['info'] = {
+                'account_number': form.cleaned_data['account_number'],
+                'name': form.cleaned_data['name'],
+                'is_staff': 0,
+            }
+            return redirect('/home/page/')
+        else:
+            return render(request, 'user/user_register.html', {'form': form})

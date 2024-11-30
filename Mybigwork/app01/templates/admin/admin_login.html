@@ -79,3 +79,16 @@
 
 </body>
 </html>
+
+
+
+<script>
+    //第一种：点击图片执行切换
+    window.onload = function () {
+        //获取图片对象
+        var img = document.getElementById("image_code");
+        img.onclick = function () {
+            img.src ="/image/code/?t=" + new Date().getTime();
+        }
+    }
+</script>

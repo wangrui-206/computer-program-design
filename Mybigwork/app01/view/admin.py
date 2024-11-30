@@ -268,10 +268,10 @@ def admin_login(request):
             # 验证码校验
             input_code=obj.cleaned_data.pop('code')
             code=request.session.get('image_code',"")
-            print("code",code)
-            print(input_code)
+            # print("code",code)
+            # print(input_code)
             if input_code.upper() != code.upper():
-                print("验证码错误")
+                # print("验证码错误")
                 obj.add_error("code","验证码错误")
                 return render(request, 'admin/admin_login.html', {'form': obj})
             account_number = obj.cleaned_data['account_number']
@@ -281,6 +281,7 @@ def admin_login(request):
                 request.session['info'] = {
                     'account_number': namefilter.account_number,
                     'name': namefilter.name,
+                    'is_staff': 1,
                 }
                 # 重新设置超时时间(7天)
                 request.session.set_expiry(60*60*24*7)
@@ -303,6 +304,11 @@ def admin_register(request):
         form = AdminAddModelForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
+            request.session['info'] = {
+                'account_number': form.cleaned_data['account_number'],
+                'name': form.cleaned_data['name'],
+                'is_staff': 1,
+            }
             return redirect('/product/list')
         else:
             return render(request, 'admin/admin_register.html', {'form': form})
