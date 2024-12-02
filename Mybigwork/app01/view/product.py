@@ -69,54 +69,50 @@ class ProductUpdateModelForm(ModelForm):
         for name, field in self.fields.items():
             field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
 
-
+from app01.utils.delete_image import deletefromcloud,upload_to_cos
 def product_update(request, product_id):
+    new_date = Product.objects.filter(id=product_id).first()
     if request.method == 'GET':
-        new_date = Product.objects.filter(id=product_id).first()
         form = ProductUpdateModelForm(instance=new_date)
         return render(request, 'product/product_update.html', {'form': form})
 
     if request.method == 'POST':
-
-        # 从POST请求中获取单位ID
-        unit_id = request.POST.get('product_id')
-
-        # 根据单位ID构建图片存储路径
-        image_path = os.path.join(settings.MEDIA_ROOT, f'unit_{unit_id}.jpg')
-
-        # 检查图片是否存在并且不是默认图片
-        if os.path.exists(image_path):
-            # 删除图片
-            os.remove(image_path)
-
-        new_date = Product.objects.filter(id=product_id).first()
         form = ProductUpdateModelForm(request.POST, request.FILES, instance=new_date)
-        # 判断是否上传了图片文件
+        if_image=0
         if 'image' in request.FILES:
-            image_file=request.FILES['image']
-            # 进一步检查上传的文件是否为图片
+            image_file = request.FILES['image']
             if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif']:
-                # 上传的文件无误后，就要删除原来的文件，防止内存浪费
-                # 找到原图的存储路径
-                image_path=os.path.join(settings.MEDIA_ROOT, new_date.image.path)
-                print(image_path)# 输出一下，看看是否有问题
-                # 检查图片存在并且不是默认图片
-                if os.path.exists(image_path) and new_date.image!='img1.jpg':
-                    os.remove(image_path)# 删除图片
+                image_path = new_date.image
+                default_image_path = 'default'
+                if image_path != default_image_path:
+                    deletefromcloud(image_path)
+                response, new_image_name = upload_to_cos(image_file,image_path)
+                if response['ETag']:
+                    new_date.image = new_image_name  # 更新 new_date 实例的 image 字段
+                    if_image=1
+                    new_date.save()  # 确保更改被保存到数据库
+
         if form.is_valid():
+            # 保存表单，包括更新后的 image 字段
             form.save()
             return redirect('/product/list')
-        else:
-            form = ProductUpdateModelForm(instance=new_date)
+        elif if_image==0:
+            # 如果表单无效，重新渲染表单，并包含错误信息
             return render(request, 'product/product_update.html', {'form': form})
-
+        else:
+            return redirect('/product/list')
 
 def product_delete(request, product_id):
+    new_date = Product.objects.filter(id=product_id).first()
+    image_path = new_date.image
+    default_image_path = 'default'
+    if image_path != default_image_path:
+        deletefromcloud(image_path)
     Product.objects.filter(id=product_id).delete()
     return redirect('/product/list')
 
 
-
+import time
 def product_add(request):
     if request.method == 'GET':
         form = ProductUpdateModelForm()
@@ -124,6 +120,22 @@ def product_add(request):
     else:
         form = ProductUpdateModelForm(request.POST, request.FILES)
         if form.is_valid():
+            # 保存表单数据到实例，但不提交到数据库
+            new_date = form.save(commit=False)
+
+            # 检查是否有文件上传
+            if 'image' in request.FILES:
+                image_file = request.FILES['image']
+                # 检查文件类型
+                if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif']:
+                    image_path = 'new_product' + str(time.time())
+                    response, new_image_name = upload_to_cos(image_file, image_path)
+                    if response['ETag']:
+                        # 将图片URL赋值给 new_date 实例的 image 字段
+                        new_date.image = new_image_name
+                        new_date.save()  # 保存到数据库
+
+            # 如果没有文件上传，或者文件上传成功，保存表单数据
             form.save()
             return redirect('/product/list')
         else:

@@ -124,11 +124,12 @@ STATICFILES_DIRS = [
 # # 设置图片存储路径，用于存储传上来的图片
 # MEDIA_URL = '/media/'
 # MEDIA_ROOT=os.path.join(BASE_DIR,'media')
+DEFAULT_FILE_STORAGE = 'qcloud.cos.COSStorage'
 
 
 COS_CONFIG = {
-    'secret_id': '1332012864',  # 替换为您的SecretId
-    'secret_key': 'AKIDc7TwTwGPPDqaHuOhrxvhM1XqcFl7H5g7',  # 替换为您的SecretKey
+    'secret_id': 'AKIDc8TtFUJ9mGwUxWOEuVxqgXegaInGGD23',  # 替换为您的SecretId
+    'secret_key': '0pV2Uq140nPs9E8qNlxqX0HLDtNlvufE',  # 替换为您的SecretKey
     'region': 'ap-beijing',  # 替换为您的存储桶所在地域
     'bucket': 'images-1332012864',  # 替换为您的存储桶名称
     'folder': 'images/',  # 替换为您在存储桶中存放图片的文件夹
@@ -139,7 +140,9 @@ MEDIA_URL = 'https://images-1332012864.cos.ap-beijing.myqcloud.com/images/'
 
 # 由于媒体文件现在存储在云上，MEDIA_ROOT不再指向本地路径
 # MEDIA_ROOT不再需要设置，或者设置为None
-MEDIA_ROOT = None
+# MEDIA_ROOT = None
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field

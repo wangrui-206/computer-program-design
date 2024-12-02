@@ -17,7 +17,7 @@ class Product(models.Model):
     # image_path = models.CharField(verbose_name='图片路径',max_length=255)  # 这里保存图片的路径，如 'images/your_image.jpg'
     # created_at = models.DateTimeField(auto_now_add=True,default=timezone.)
     introduce=models.CharField(verbose_name='文字介绍',max_length=64,default='')
-    image=models.ImageField(verbose_name='图片',upload_to='images/',default='img1.jpg')
+    image=models.ImageField(verbose_name='图片',upload_to='images/',default='default')
 
 
 class Admin(models.Model):

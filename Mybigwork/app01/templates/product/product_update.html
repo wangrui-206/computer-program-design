@@ -27,7 +27,8 @@
                             {% if item.name == "image" %}
                                 <!-- 图片预览 -->
                                 {% if form.instance.image %}
-                                    <img src="{{ form.instance.image.url }}" alt="Current Image"
+{#                                    <img src="{{ form.instance.image.url }}" alt="Current Image"#}
+                                    <img src="{{ MEDIA_URL }}{{ form.instance.image }}.jpg" alt="Current Image"
                                          style="max-width: 200px; max-height: 200px; cursor:pointer;"
                                          id="picture">
 {#                                                                            <div>#}
