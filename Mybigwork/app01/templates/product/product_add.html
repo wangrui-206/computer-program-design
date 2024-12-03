@@ -15,8 +15,8 @@
                     {% csrf_token %}
 
                     {% for item in form %}
-                {% if item.name != 'image' %}
-                        <div class="form-group">
+                        {% if item.name != 'image' %}
+                            <div class="form-group">
                             <label for="">{{ item.label }}</label>
                             {{ item }}
                             <span style="color:red">
@@ -24,20 +24,17 @@
 
                             </span>
                         {% endif %}
-                            {% if item.name == "image" %}
-                                <!-- 图片预览 -->
-                                {% if form.instance.image %}
-                                    <img src="/media/img1.jpg" alt="Current Image"
-                                         style="max-width: 200px; max-height: 200px; cursor:pointer;"
-                                         id="picture">
-{#                                                                            <div>#}
-{#                                                                            <button type="button" class="btn btn-primary" id="btn" >上传文件</button>#}
-{#                                                                            </div>#}
-                                    <input class="file-upload" type="file" placeholder="重选图片" accept="image/*"
-                                           name="image"/>
-                                {% endif %}
-                            {% endif %}
-                        </div>
+                    {% if item.name == "image" %}
+                        <!-- 图片预览 -->
+                        {% if form.instance.image %}
+                            <img src="{{ MEDIA_URL }}default.jpg" alt="Current Image"
+                                 style="max-width: 200px; max-height: 200px; cursor:pointer;"
+                                 id="picture">
+                            <input class="file-upload" type="file" placeholder="重选图片" accept="image/*"
+                                   name="image"/>
+                        {% endif %}
+                    {% endif %}
+                    </div>
                     {% endfor %}
                     <input type="submit" value="提交" class="btn-primary btn-lg">
                 </form>

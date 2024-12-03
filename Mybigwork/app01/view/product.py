@@ -55,10 +55,6 @@ def product_list(request):
                 } # 更新cookie
                 return redirect('/product/list')
 
-
-
-
-
 class ProductUpdateModelForm(ModelForm):
     class Meta:
         model = Product
@@ -139,6 +135,7 @@ def product_add(request):
             form.save()
             return redirect('/product/list')
         else:
+            print(form.errors)
             return render(request, 'product/product_add.html', {'form': form})
 
 

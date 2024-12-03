@@ -41,8 +41,10 @@ def upload_to_cos(file_obj,image_path):
 
     # 拼接完整的文件路径
     file_name = default_storage.get_available_name(image_path)
+    print(file_name)
 
     full_target_path = f'{folder}{file_name}.jpg'
+    print(full_target_path)
 
     # 执行上传操作
     response = client.put_object(

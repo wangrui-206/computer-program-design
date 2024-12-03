@@ -1,4 +1,5 @@
 import re
+import time
 from threading import active_count
 
 from django import forms
@@ -6,6 +7,8 @@ from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
+
+from app01.utils.delete_image import upload_to_cos
 from app01.utils.encrypt import md5
 
 from app01.models import Admin
@@ -23,7 +26,7 @@ class AdminAddModelForm(ModelForm):
 
     class Meta:
         model=Admin
-        fields=['account_number','name','password',"verify_pwd"]
+        fields=['account_number','name','password',"verify_pwd",'image']
         widgets={
             'password':forms.PasswordInput(attrs={'class':'form-control'}),
         }
@@ -76,7 +79,7 @@ def admin_delete(request,account_number):
 class AdminUpdateModelForm(ModelForm):
     class Meta:
         model=Admin
-        fields=['name']# 只允许编辑用户名
+        fields=['name','image']# 只允许编辑用户名以及头像
         widgets={
             "account_number":forms.TextInput(attrs={"readonly":"readonly"}),
         }
@@ -131,7 +134,6 @@ class AdminResetModelForm(AdminAddModelForm):
         else:
             return new_password
 
-
 def admin_reset(request,account_number):
     if request.method == 'GET':
         # data=Admin.objects.filter(account_number=account_number).first()
@@ -154,59 +156,6 @@ def admin_reset(request,account_number):
                 'account_number': account_number,
             }
             return render(request, 'admin/admin_reset.html', contend)
-
-
-# class AdminLoginModelForm(ModelForm):
-#     class Meta:
-#         model=Admin
-#         fields=["account_number","password"]
-#         widgets = {
-#             'password': forms.PasswordInput(attrs={'class': 'form-control'}),
-#         }
-#
-#     def __init__(self, *args, **kwargs):
-#         super(AdminLoginModelForm, self).__init__(*args, **kwargs)
-#         for name, field in self.fields.items():
-#             field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
-#
-#     def clean_account_number(self):
-#         account_number=self.cleaned_data.get('account_number')
-#         data=Admin.objects.filter(account_number=account_number).first()
-#         # print(self.account_number)
-#         if not data:
-#             raise ValidationError("账号不存在！")
-#         return account_number
-#
-#     def clean_password(self):
-#         password=self.cleaned_data.get('password')
-#         password=md5(password)
-#         account_number=self.cleaned_data.get('account_number')
-#         trule_pwd=Admin.objects.filter(account_number=account_number,password=password).first()
-#         if not trule_pwd:
-#             raise ValidationError("密码错误！")
-#         else:
-#             return password
-#
-#     def save(self, commit=True):
-#         # 登录时不保存ModelForm实例
-#         return None
-
-# def admin_login(request):
-#     if request.method == 'GET':
-#         form=AdminLoginModelForm()
-#         contend={
-#             'form':form,
-#         }
-#         return render(request,'admin/admin_login.html',contend)
-#     else:
-#         form = AdminLoginModelForm(request.POST, request.FILES)
-#         if form.is_valid():
-#             return redirect('/admin/list')
-#         else:
-#             form=AdminLoginModelForm(request.POST, request.FILES)
-#             return render(request, 'admin/admin_login.html', {'form': form})
-
-
 
 from django.forms import fields,widgets
 from django import forms
@@ -258,9 +207,6 @@ class LoginForm(forms.Form):
         return password
 
 
-
-
-
 def admin_login(request):
     if request.method == 'POST':
         obj = LoginForm(request.POST)
@@ -300,15 +246,39 @@ def admin_register(request):
         }
         return render(request, "admin/admin_register.html", contend)
     else:
+        print("收到POST请求")
+        # 打印POST表单数据
+        print("POST数据:")
+        for key, value in request.POST.items():
+            print(f"{key}: {value}")
         form = AdminAddModelForm(request.POST, request.FILES)
         if form.is_valid():
+
+            # 保存表单数据到实例，但不提交到数据库
+            new_date = form.save(commit=False)
+            # 检查是否有文件上传
+            print(request.FILES)
+            if 'image' in request.FILES:
+                image_file = request.FILES['image']
+                # 检查文件类型
+                if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif']:
+                    print('0000')
+                    image_path = 'images_users/user' + str(time.time())
+                    print(image_path)
+                    response, new_image_name = upload_to_cos(image_file, image_path)
+                    if response['ETag']:
+                        # 将图片URL赋值给 new_date 实例的 image 字段
+                        new_date.image = new_image_name
+                        new_date.save()  # 保存到数据库
+            # 如果没有文件上传，或者文件上传成功，保存表单数据
             form.save()
             request.session['info'] = {
                 'account_number': form.cleaned_data['account_number'],
                 'name': form.cleaned_data['name'],
                 'is_staff': 1,
-                'image':form.cleaned_data['image'],
+                # 'image':form.cleaned_data['image'],
             }
+            # print(form.cleaned_data['image'].url)
             return redirect('/product/list')
         else:
             return render(request, 'admin/admin_register.html', {'form': form})

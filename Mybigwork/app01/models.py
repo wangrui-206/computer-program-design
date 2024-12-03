@@ -26,7 +26,7 @@ class Admin(models.Model):
     account_number=models.CharField(max_length=11,primary_key=True,verbose_name="账号")
     password=models.CharField(max_length=128,verbose_name="密码") # 密码使用md5加密后再进行存储
     is_staff = models.BooleanField(default=True)  # 管理员默认有访问权限
-    image=models.CharField(verbose_name='头像',max_length=128,default='images_users/default.jpg')
+    image=models.ImageField(verbose_name='头像',upload_to='images/images_users/',default='images_users/default.jpg')
 
 class User(models.Model):
     name=models.CharField(max_length=64,verbose_name="昵称",blank=True)

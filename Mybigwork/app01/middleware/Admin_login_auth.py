@@ -25,3 +25,24 @@ class Admin_login_auth(MiddlewareMixin):
 
             # 若都不是，就先登录，才能访问
             return redirect('/admin/login/')
+
+
+
+
+
+
+from app01.models import *
+class AdminImageMiddleware(MiddlewareMixin):
+    def process_request(self, request):
+        if 'info' in request.session:
+            # 获取管理员账号信息
+            account_number = request.session['info']['account_number']
+            # 根据账号信息获取管理员对象
+            try:
+                request.admin = Admin.objects.get(account_number=account_number)
+            except Admin.DoesNotExist:
+                # 如果没有找到对应的Admin对象，可以设置request.admin为None或者进行其他处理
+                request.admin = None
+        else:
+            # 如果session中没有info键，可以设置request.admin为None或者进行其他处理
+            request.admin = None
