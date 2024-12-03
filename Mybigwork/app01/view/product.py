@@ -11,7 +11,7 @@ from app01.models import Product
 class ProductModelForm(ModelForm):
     class Meta:
         model = Product
-        fields = ['type', 'price', 'sale_volume','introduce','image']
+        fields = ['type', 'price', 'sale_volume','introduce','inventory','image']
 
     def __init__(self, *args, **kwargs):
         super(ProductModelForm, self).__init__(*args, **kwargs)
@@ -20,6 +20,7 @@ class ProductModelForm(ModelForm):
 from app01.view.admin import LoginForm
 from app01.models import Admin
 from app01.utils.pagination import  Pagination
+
 def product_list(request):
     if request.method == "GET":
 
@@ -28,7 +29,6 @@ def product_list(request):
         if search_data:
             data_list["introduce__contains"] = search_data
         queryset = Product.objects.filter(**data_list)
-
         page_object = Pagination(request, queryset,page_size=10)
         page_queryset = page_object.page_queryset
 
@@ -62,7 +62,7 @@ def product_list(request):
 class ProductUpdateModelForm(ModelForm):
     class Meta:
         model = Product
-        fields = ['type', 'price', 'sale_volume', 'introduce', 'image']
+        fields = ['type', 'price', 'sale_volume', 'introduce','inventory' ,'image']
 
     def __init__(self, *args, **kwargs):
         super(ProductUpdateModelForm, self).__init__(*args, **kwargs)

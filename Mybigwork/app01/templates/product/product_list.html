@@ -11,7 +11,7 @@
         <div style="float: right;width: 300px">
             <form action="" method="get">
                 <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Search for..." value="{{ search_data }}"
+                    <input type="text" class="form-control" placeholder="搜索商品" value="{{ search_data }}"
                            name="q">
                     <span class="input-group-btn">
         <button class="btn btn-default" type="submit">
@@ -36,6 +36,7 @@
                 <th>销量</th>
                 <th>图片</th>
                 <th>文字介绍</th>
+                <th>库存</th>
                 <th>操作</th>
             </tr>
             </thead>
@@ -55,6 +56,7 @@
 {#                    <td><img src="/media/images/other4.jpg" style="width: 100px; height: 100px;" alt=""></td>#}
 {#                    <td>{{ item.image }}</td>#}
                     <td width="250px">{{ item.introduce }}</td>
+                    <td>{{ item.inventory }}</td>
                     <td>
                         <a href="/product/{{ item.id }}/update">
                             <input type="submit" class="btn-primary" value="编辑"></a>

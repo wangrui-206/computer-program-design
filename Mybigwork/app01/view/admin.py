@@ -15,6 +15,7 @@ def admin_list(request):
     contend={
         'queryset':queryset,
     }
+
     return render(request, "admin/admin_list.html", contend)
 
 class AdminAddModelForm(ModelForm):
@@ -268,10 +269,7 @@ def admin_login(request):
             # 验证码校验
             input_code=obj.cleaned_data.pop('code')
             code=request.session.get('image_code',"")
-            # print("code",code)
-            # print(input_code)
             if input_code.upper() != code.upper():
-                # print("验证码错误")
                 obj.add_error("code","验证码错误")
                 return render(request, 'admin/admin_login.html', {'form': obj})
             account_number = obj.cleaned_data['account_number']
@@ -282,6 +280,7 @@ def admin_login(request):
                     'account_number': namefilter.account_number,
                     'name': namefilter.name,
                     'is_staff': 1,
+                    'image': namefilter.image,
                 }
                 # 重新设置超时时间(7天)
                 request.session.set_expiry(60*60*24*7)
@@ -308,16 +307,11 @@ def admin_register(request):
                 'account_number': form.cleaned_data['account_number'],
                 'name': form.cleaned_data['name'],
                 'is_staff': 1,
+                'image':form.cleaned_data['image'],
             }
             return redirect('/product/list')
         else:
             return render(request, 'admin/admin_register.html', {'form': form})
-
-
-# def admin_logout(request):
-#     """管理员注销"""
-#     request.session.clear()
-#     return redirect('/product/list')
 
 
 
