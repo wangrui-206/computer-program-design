@@ -42,22 +42,48 @@
 
 <div class="account">
     <h2>用户注册</h2>
-    <form method="post" novalidate>
+    <form method="post" enctype="multipart/form-data"  novalidate>
         {% csrf_token %}
 
         {% for item in form %}
-            <div class="form-group">
-                <label for="">{{ item.label }}</label>
-                {{ item }}
-                <span style="color:red">
+            {% if item.name != 'image' %}
+                <div class="form-group">
+                    <label for="">{{ item.label }}</label>
+                    {{ item }}
+                    <span style="color:red">
                                 {{ item.errors.0 }}
                             </span>
-            </div>
+                </div>
+            {% endif %}
+            {% if item.name == "image" %}
+                <!-- 图片预览 -->
+                {% if form.instance.image %}
+                    <img src="{{ MEDIA_URL }}images_users/default.jpg" alt="Current Image"
+                         style="max-width: 100px; max-height: 100px; cursor:pointer;"
+                         id="picture">
+                    <input class="file-upload" type="file" placeholder="重选图片" accept="image/*" value="选择头像"
+                           name="image"/>
+                {% endif %}
+            {% endif %}
         {% endfor %}
         <input type="submit" value="提交" class="btn btn-primary">
     </form>
 </div>
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.js' %}"></script>
 
 
 </body>
 </html>
+{% block js %}
+    <script>
+        $(".file-upload").change(function () {
+                var files = this.files;
+                if (!files.length) {
+                    return;
+                }
+                $("img").attr("src", window.URL.createObjectURL(files[0]))
+            }
+        )
+    </script>
+{% endblock %}

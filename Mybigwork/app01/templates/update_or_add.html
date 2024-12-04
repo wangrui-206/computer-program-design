@@ -1,36 +1,170 @@
-{% extends 'layout.html' %}
+{#{% extends 'layout.html' %}#}
+{#{% load static %}#}
+{#{% block style %}#}
+{#    .file-upload {#}
+{#    display: none;#}
+{#    }#}
+
+{#{% endblock %}#}
+{#{% block content %}#}
+    {#    <div class="account" style="padding-left: 0;padding-right: 0">#}
+    {#        <div class="panel panel-default">#}
+    {#            <div class="panel-heading">#}
+    {#                {% block title_name %}#}
+    {#                {% endblock %}#}
+    {#            </div>#}
+    {#        #}
+    {#         <h2>#}
+    {#             {% block title_name %}#}
+    {#                {% endblock %}#}
+    {#         </h2>#}
+    {##}
+    {#            <div class="panel panel-body">#}
+    {#                <form method="post" enctype="multipart/form-data">#}
+    {#                    {% csrf_token %}#}
+    {##}
+    {#                    {% for item in form %}#}
+    {#                        {% if item != 'image' %}#}
+    {#                        <div class="form-group">#}
+    {#                            <label for="">{{ item.label }}</label>#}
+    {#                            {{ item }}#}
+    {#                            <span style="color:red">#}
+    {#                                {{ item.errors.0 }}#}
+    {#                            </span>#}
+    {#                        </div>#}
+    {#                        {% endif %}#}
+    {#                        #}
+    {#                        #}
+    {#                        #}
+    {#                    {% endfor %}#}
+    {##}
+    {#                    {% for item in form %}#}
+    {#                        {% if item.name != 'image' %}#}
+    {#                            <div class="form-group">#}
+    {#                            <label for="">{{ item.label }}</label>#}
+    {#                            {{ item }}#}
+    {#                            <span style="color:red">#}
+    {#                                {{ item.errors.0 }}#}
+    {##}
+    {#                            </span>#}
+    {#                        {% endif %}#}
+    {#                    {% if item.name == "image" %}#}
+    {#                        <!-- 图片预览 -->#}
+    {#                        {% if form.instance.image %}#}
+    {#                            <img src="{{ MEDIA_URL }}images_users/default.jpg" alt="Current Image"#}
+    {#                                 style="max-width: 200px; max-height: 200px; cursor:pointer;"#}
+    {#                                 id="picture">#}
+    {#                            <input class="file-upload" type="file" placeholder="重选图片" accept="image/*"#}
+    {#                                   name="image"/>#}
+    {#                        {% endif %}#}
+    {#                    {% endif %}#}
+    {#                    </div>#}
+    {#                    {% endfor %}#}
+    {##}
+    {##}
+    {##}
+    {##}
+    {##}
+    {#                    <input type="submit" value="提交" class="btn-primary btn-lg">#}
+    {#                </form>#}
+    {##}
+    {#            </div>#}
+    {#        </div>#}
+    {#    </div>#}
+
 {% load static %}
-{% block style %}
-    .file-upload {
-    display: none;
-    }
-{% endblock %}
-{% block content %}
-    <div class="container" style="padding-left: 0;padding-right: 0">
-        <div class="panel panel-default">
-            <div class="panel-heading">
-                {% block title_name %}
-                    {% endblock %}
-            </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
+    <style>
+        body {
+            /* 设置背景图 */
+            background-image: url('{% static 'img/GiantCurtain/image4.jpg' %}');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-color: #f8f8f8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* 垂直方向上没有滚动条 */
+            overflow-y: hidden;
+        }
 
-            <div class="panel panel-body">
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
+        .account {
+            width: 400px;
+            border: 1px solid #dddddd;
+            border-radius: 5px;
+            box-shadow: 5px 5px 20px #aaa;
+            margin: 100px auto;
+            padding: 20px 40px;
+            background-color: white; /* 表单背景色 */
+            opacity: 0.85; /* 表单背景透明度 */
+        }
 
-                    {% for item in form %}
-                        <div class="form-group">
-                            <label for="">{{ item.label }}</label>
-                            {{ item }}
-                            <span style="color:red">
+        .account h2 {
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="account">
+    <h2>
+         {% block title_name %}
+            {% endblock %}
+    </h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% for item in form %}
+            {% if item.name != 'image' %}
+                <div class="form-group">
+                    <label for="">{{ item.label }}</label>
+                    {{ item }}
+                    <span style="color:red">
                                 {{ item.errors.0 }}
                             </span>
-                        </div>
-                    {% endfor %}
-                    <input type="submit" value="提交" class="btn-primary btn-lg">
-                </form>
+                </div>
+            {% endif %}
+            {% if item.name == "image" %}
+                <!-- 图片预览 -->
+                {% if form.instance.image %}
+                    <img src="{{ MEDIA_URL }}images_users/default.jpg" alt="Current Image"
+                         style="max-width: 100px; max-height: 100px; cursor:pointer;"
+                         id="picture">
+                    <input class="file-upload" type="file" placeholder="重选图片" accept="image/*" value="选择头像"
+                           name="image"/>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        <input type="submit" value="提交" class="btn btn-primary">
+    </form>
+    
+    
+    
+    
+</div>
 
-            </div>
-        </div>
-    </div>
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.js' %}"></script>
 
+</body>
+</html>
+{% block js %}
+    <script>
+        $(".file-upload").change(function () {
+                var files = this.files;
+                if (!files.length) {
+                    return;
+                }
+                $("img").attr("src", window.URL.createObjectURL(files[0]))
+            }
+        )
+    </script>
 {% endblock %}

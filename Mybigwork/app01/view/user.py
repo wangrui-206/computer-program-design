@@ -1,4 +1,5 @@
 import re
+import time
 from threading import active_count
 
 from django import forms
@@ -6,6 +7,8 @@ from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
+
+from app01.utils.delete_image import upload_to_cos, deletefromcloud
 from app01.utils.encrypt import md5
 
 from app01.models import User
@@ -14,7 +17,7 @@ from app01.models import User
 class UserForm(ModelForm):
     class Meta:
         model = User
-        fields = ['account_number', 'name', 'password']
+        fields = ['account_number', 'name', 'password','image']
         widgets = {
             'password': forms.PasswordInput(),
         }
@@ -33,13 +36,12 @@ def user_list(request):
     }
     return render(request,'user/user_list.html',contend)
 
-
 class UserAddForm(ModelForm):
     verify_pwd = forms.CharField(widget=forms.PasswordInput, label="确认密码")
 
     class Meta:
         model = User
-        fields = ['account_number', 'name', 'password', "verify_pwd"]
+        fields = ['account_number', 'name', 'password', "verify_pwd",'image']
         widgets = {
             'password': forms.PasswordInput(attrs={'class': 'form-control'}),
         }
@@ -70,8 +72,6 @@ class UserAddForm(ModelForm):
         if password != verify_pwd:
             raise ValidationError("密码不一致！")
 
-
-
 def user_add(request):
     if request.method == 'GET':
         form = UserAddForm()
@@ -87,17 +87,14 @@ def user_add(request):
         else:
             return render(request, 'user/user_add.html', {'form': form})
 
-
 def user_delete(request,account_number):
     User.objects.filter(account_number=account_number).delete()
     return redirect('/user/list')
 
-
-
 class UserUpdateForm(ModelForm):
     class Meta:
         model=User
-        fields=['name']# 只允许编辑用户名
+        fields=['name','image']# 只允许编辑用户名以及头像
         widgets={
             "account_number":forms.TextInput(attrs={"readonly":"readonly"}),
         }
@@ -114,8 +111,6 @@ class UserUpdateForm(ModelForm):
         else:
             raise ValidationError("名称格式错误！")
 
-
-
 def user_update(request,account_number):
     if request.method == 'GET':
         data=User.objects.filter(account_number=account_number).first()
@@ -128,16 +123,35 @@ def user_update(request,account_number):
 
     else:
         form = UserUpdateForm(request.POST, request.FILES)
-        # Admin.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'])
+
 
         if form.is_valid():
-            User.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'])
-            return redirect('/user/list')
+            # 保存表单数据到实例，但不提交到数据库
+            new_date = form.save(commit=False)
+            # 检查是否有文件上传
+            if 'image' in request.FILES:
+                image_file = request.FILES['image']
+                # 检查文件类型
+                if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif','image/jpg', 'image/webp']:
+                    image_path = new_date.image
+                    default_image_path = 'images_users/default'
+                    if image_path != default_image_path:
+                        deletefromcloud(image_path)
+                    image_path = 'images_users/user' + str(time.time())
+                    response, new_image_name = upload_to_cos(image_file, image_path)
+                    if response['ETag']:
+                        # 将图片URL赋值给 new_date 实例的 image 字段
+                        new_date.image = new_image_name
+                        print('new_image_name', new_image_name)
+                        # new_date.save()  # 保存到数据库
+            # 如果没有文件上传，或者文件上传成功，保存表单数据
+            # form.save()
+            User.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'],image=new_date.image)
+            return redirect('/home/page/')
+
         else:
             form=UserUpdateForm(request.POST, request.FILES)
             return render(request, 'user/user_update.html', {'form': form})
-
-
 
 def user_suspension_or_unblock(request,account_number):
     data=User.objects.filter(account_number=account_number).first().status
@@ -210,7 +224,7 @@ def user_login(request):
                 request.session['info'] = {
                     'account_number': namefilter.account_number,
                     'name': namefilter.name,
-                    'is_staff': namefilter.is_staff,
+                    'is_staff': 0,
                 }
                 # 重新设置超时时间(7天)
                 request.session.set_expiry(60 * 60 * 24 * 7)
@@ -221,11 +235,7 @@ def user_login(request):
         obj = LoginForm()
     return render(request, 'user/user_login.html', {'form': obj})
 
-
-
-
 def user_register(request):
-
     if request.method == 'GET':
         form = UserAddForm()
         contend = {
@@ -234,13 +244,42 @@ def user_register(request):
         return render(request, "user/user_register.html", contend)
     else:
         form = UserAddForm(request.POST, request.FILES)
+
         if form.is_valid():
+            print(form.cleaned_data)
+            # 保存表单数据到实例，但不提交到数据库
+            new_date = form.save(commit=False)
+            # 检查是否有文件上传
+            print(request.FILES)
+            if 'image' in request.FILES:
+                image_file = request.FILES['image']
+                # 检查文件类型
+                if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif', 'image/jpg', 'image/webp']:
+                    image_path = 'images_users/admin' + str(time.time())
+                    response, new_image_name = upload_to_cos(image_file, image_path)
+                    if response['ETag']:
+                        # 将图片URL赋值给 new_date 实例的 image 字段
+                        new_date.image = new_image_name
+                        new_date.save()  # 保存到数据库
+                        print('new_image_name', new_image_name)
+                        print('image_path', image_path)
+                        print('new_date', new_date)
+            # 如果没有文件上传，或者文件上传成功，保存表单数据
             form.save()
             request.session['info'] = {
                 'account_number': form.cleaned_data['account_number'],
                 'name': form.cleaned_data['name'],
                 'is_staff': 0,
             }
-            return redirect('/home/page/')
+            return redirect('/home/page')
+
+        # if form.is_valid():
+        #     form.save()
+        #     request.session['info'] = {
+        #         'account_number': form.cleaned_data['account_number'],
+        #         'name': form.cleaned_data['name'],
+        #         'is_staff': 0,
+        #     }
+        #     return redirect('/home/page/')
         else:
             return render(request, 'user/user_register.html', {'form': form})

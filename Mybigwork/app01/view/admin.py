@@ -8,7 +8,7 @@ from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 
-from app01.utils.delete_image import upload_to_cos
+from app01.utils.delete_image import upload_to_cos, deletefromcloud
 from app01.utils.encrypt import md5
 
 from app01.models import Admin
@@ -108,10 +108,27 @@ def admin_update(request,account_number):
 
     else:
         form = AdminUpdateModelForm(request.POST, request.FILES)
-        # Admin.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'])
-
         if form.is_valid():
-            Admin.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'])
+            # 保存表单数据到实例，但不提交到数据库
+            new_date = form.save(commit=False)
+            # 检查是否有文件上传
+            if 'image' in request.FILES:
+                image_file = request.FILES['image']
+                # 检查文件类型
+                if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif','image/jpg', 'image/webp']:
+                    image_path = new_date.image
+                    default_image_path = 'images_users/default'
+                    if image_path != default_image_path:
+                        deletefromcloud(image_path)
+                    image_path = 'images_users/admin' + str(time.time())
+                    response, new_image_name = upload_to_cos(image_file, image_path)
+                    if response['ETag']:
+                        # 将图片URL赋值给 new_date 实例的 image 字段
+                        new_date.image = new_image_name
+                        # new_date.save()  # 保存到数据库
+            # 如果没有文件上传，或者文件上传成功，保存表单数据
+            # form.save()
+            Admin.objects.filter(account_number=account_number).update(name=form.cleaned_data['name'],image=new_date.image)
             return redirect('/admin/list')
         else:
             form=AdminUpdateModelForm(request.POST, request.FILES)
@@ -226,7 +243,7 @@ def admin_login(request):
                     'account_number': namefilter.account_number,
                     'name': namefilter.name,
                     'is_staff': 1,
-                    'image': namefilter.image,
+                    # 'image': namefilter.image,
                 }
                 # 重新设置超时时间(7天)
                 request.session.set_expiry(60*60*24*7)
@@ -246,25 +263,16 @@ def admin_register(request):
         }
         return render(request, "admin/admin_register.html", contend)
     else:
-        print("收到POST请求")
-        # 打印POST表单数据
-        print("POST数据:")
-        for key, value in request.POST.items():
-            print(f"{key}: {value}")
         form = AdminAddModelForm(request.POST, request.FILES)
         if form.is_valid():
-
             # 保存表单数据到实例，但不提交到数据库
             new_date = form.save(commit=False)
             # 检查是否有文件上传
-            print(request.FILES)
             if 'image' in request.FILES:
                 image_file = request.FILES['image']
                 # 检查文件类型
-                if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif']:
-                    print('0000')
-                    image_path = 'images_users/user' + str(time.time())
-                    print(image_path)
+                if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif','image/jpg', 'image/webp']:
+                    image_path = 'images_users/admin' + str(time.time())
                     response, new_image_name = upload_to_cos(image_file, image_path)
                     if response['ETag']:
                         # 将图片URL赋值给 new_date 实例的 image 字段
@@ -276,7 +284,6 @@ def admin_register(request):
                 'account_number': form.cleaned_data['account_number'],
                 'name': form.cleaned_data['name'],
                 'is_staff': 1,
-                # 'image':form.cleaned_data['image'],
             }
             # print(form.cleaned_data['image'].url)
             return redirect('/product/list')

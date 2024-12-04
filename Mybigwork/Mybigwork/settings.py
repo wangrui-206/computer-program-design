@@ -48,6 +48,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'app01.middleware.Admin_login_auth.Admin_login_auth',
     'app01.middleware.Admin_login_auth.AdminImageMiddleware',
+    # 'app01.middleware.Admin_login_auth.UserImageMiddleware',
 ]
 
 ROOT_URLCONF = 'Mybigwork.urls'

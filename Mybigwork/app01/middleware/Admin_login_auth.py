@@ -27,10 +27,6 @@ class Admin_login_auth(MiddlewareMixin):
             return redirect('/admin/login/')
 
 
-
-
-
-
 from app01.models import *
 class AdminImageMiddleware(MiddlewareMixin):
     def process_request(self, request):
@@ -38,11 +34,35 @@ class AdminImageMiddleware(MiddlewareMixin):
             # 获取管理员账号信息
             account_number = request.session['info']['account_number']
             # 根据账号信息获取管理员对象
-            try:
-                request.admin = Admin.objects.get(account_number=account_number)
-            except Admin.DoesNotExist:
-                # 如果没有找到对应的Admin对象，可以设置request.admin为None或者进行其他处理
-                request.admin = None
+            if request.session['info'].get('is_staff')==1:
+                try:
+                    request.admin = Admin.objects.get(account_number=account_number)
+                except Admin.DoesNotExist:
+                    # 如果没有找到对应的Admin对象，可以设置request.admin为None或者进行其他处理
+                    request.admin = None
+            elif request.session['info'].get('is_staff')==0:
+                try :
+                    request.user = User.objects.get(account_number=account_number,is_staff=0)
+                except User.DoesNotExist:
+                    request.user = None
         else:
             # 如果session中没有info键，可以设置request.admin为None或者进行其他处理
             request.admin = None
+            request.user = None
+
+
+
+# class UserImageMiddleware(MiddlewareMixin):
+#     def process_request(self, request):
+#         if 'info' in request.session:
+#             # 获取管理员账号信息
+#             account_number = request.session['info']['account_number']
+#             # 根据账号信息获取管理员对象
+#             try:
+#                 request.user = User.objects.get(account_number=account_number)
+#             except User.DoesNotExist:
+#                 # 如果没有找到对应的Admin对象，可以设置request.admin为None或者进行其他处理
+#                 request.user = None
+#         else:
+#             # 如果session中没有info键，可以设置request.admin为None或者进行其他处理
+#             request.user = None
