@@ -1,13 +1,249 @@
-{% extends 'layout.html' %}
-{% load static %}
-{% block title %}
-    个人中心
-{% endblock %}
-{% block style %}
+{#{% extends 'layout.html' %}#}
+{#{% load static %}#}
+{#{% block title %}#}
+{#    个人中心#}
+{#{% endblock %}#}
+{#{% block style %}#}
+{##}
+{##}
+{#    <style>#}
+{##}
+{#        a {#}
+{#            text-decoration: none; /* 移除下划线 */#}
+{#        }#}
+{##}
+{#        a:hover {#}
+{#            text-decoration: none; /* 鼠标悬停时也不显示下划线 */#}
+{#        }#}
+{##}
+{#        .circle-image {#}
+{#            border-radius: 50%; /* 使图片变为圆形的关键CSS属性 */#}
+{#            overflow: hidden; /* 防止图片边缘被裁剪 */#}
+{#            width: 50px; /* 设置图片宽度 */#}
+{#            height: 50px; /* 设置图片高度 */#}
+{#            margin-top: 5px;#}
+{#        }#}
+{##}
+{#        .circle-image img {#}
+{#            width: 100%; /* 确保图片填满容器 */#}
+{#            height: auto; /* 高度自适应 */#}
+{#        }#}
+{##}
+{#    </style>#}
+{##}
+{##}
+{##}
+{##}
+{#{% endblock %}#}
+{#{% block content %}#}
+{#    <div class="search">#}
+{#        <ul class="items">#}
+{#            <li class="item">#}
+{#                <a href="http://127.0.0.1:8000/?category=2#">#}
+{#                    <img src="{% static 'img/1_09.png' %}">#}
+{#                    <p>10:00开抢</p>#}
+{#                </a>#}
+{#            </li>#}
+{#            <li class="item">#}
+{#                <a href="http://127.0.0.1:8000/?category=2#">#}
+{#                    <img src="{% static 'img/1_11.png' %}">#}
+{#                    <p>买手砍价</p>#}
+{#                </a>#}
+{#            </li>#}
+{#            <li class="item">#}
+{#                <a href="http://127.0.0.1:8000/?category=2#">#}
+{#                    <img src="{% static 'img/1_13.png' %}">#}
+{#                    <p>验货质检</p>#}
+{#                </a>#}
+{#            </li>#}
+{#        </ul>#}
+{#        <div class="input">#}
+{#            <input type="" name="" value="请输入想找的宝贝">#}
+{#            <img src="{% static 'img/1_06.png' %}">#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{##}
+{#    #}
+{##}
+{#    <div class="Bott">#}
+{#        <div class="wrapper clearfix" style="margin: 0 auto">#}
+{#            <div class="zuo fl" style="margin-left: 100px">#}
+{#                <h3>#}
+{#                    <a href="/admin/{{ request.session.info.account_number }}/login" class="circle-image">#}
+{#                        <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg"></a>#}
+{#                    <p class="clearfix"><span class="fl">[{{ request.session.info.name }}]#}
+{#                    </span>#}
+                        {#                        <span class="fr logout">[退出登录]#}
+                        {#                    </span>#}
+{#                    </p>#}
+{#                </h3>#}
+{#                <div>#}
+{#                    <ul>#}
+{#                        <li><a href="http://127.0.0.1:8000/user/usercenter/#">我的订单</a></li>#}
+{#                    </ul>#}
+{#                    <ul>#}
+{#                        <li><a href="/user/address/">地址管理</a></li>#}
+{#                    </ul>#}
+{#                    <ul>#}
+{#                        <li><a href="/home/page">回到首页</a></li>#}
+{#                    </ul>#}
+{##}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="you fl">#}
+{##}
+{#                <div class="tx clearfix">#}
+{#                    <div class="fl clearfix">#}
+{#                        <a href="" class="fl circle-image">#}
+{#                            <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg"></a>#}
+{#                        <p class="fl"><span>{{ request.session.info.name }}</span>#}
+{#                            <a href="/admin/{{ request.session.info.account_number }}/update">修改个人信息&gt;</a>#}
+{#                        </p>#}
+{#                    </div>#}
+{#                    <div class="fr">我的账号：{{ request.session.info.account_number }}</div>#}
+{#                </div>#}
+{#                <div class="bott">#}
+{#                    <div class="clearfix">#}
+{#                        <a href="http://127.0.0.1:8000/user/usercenter/#" class="fl">#}
+{#                            <img class="circle-image" src="{% static 'img/gxin1.jpg' %}"></a>#}
+{#                        <p class="fl"><span>待支付的订单：<strong>0</strong></span>#}
+{#                            <a href="http://127.0.0.1:8000/user/usercenter/#">查看待支付订单&gt;</a>#}
+{#                        </p>#}
+{#                    </div>#}
+{#                    <div class="clearfix">#}
+{#                        <a href="http://127.0.0.1:8000/user/usercenter/#" class="fl">#}
+{#                            <img class="circle-image" src="{% static 'img/gxin2.jpg' %}"></a>#}
+{#                        <p class="fl"><span>待收货的订单：<strong>0</strong></span>#}
+{#                            <a href="http://127.0.0.1:8000/user/usercenter/#">查看待收货订单&gt;</a>#}
+{#                        </p>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#            </div>#}
+{##}
+{#        </div>#}
+{#    </div>#}
+{##}
+{##}
+{##}
+{##}
+{#{% endblock %}#}
 
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>
+        个人中心
+    </title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/carts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/detail.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mygxin.css' %}">
+    <link rel="stylesheet" href="{% static 'css/proList.css' %}">
+    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
+    {% block css %}
+    {% endblock %}
 
     <style>
+        .navbar {
+            border-radius: 0;
+        }
 
+        /* 登录容器样式 */
+        .login-container {
+            display: flex; /* 使用 flex 布局 */
+            justify-content: center; /* 水平居中 */
+            align-items: center; /* 垂直居中 */
+            height: 100%; /* 设置容器高度为 100% */
+        }
+
+        /* 按钮样式 */
+        #login {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 15px;
+            align-items: center; /* 垂直居中 */
+            display: flex; /* 使用 flex 布局 */
+            justify-content: center; /* 水平居中 */
+            height: 100%; /* 设置容器高度为 100% */
+
+        }
+
+        /* 鼠标悬停时的样式 */
+        #login:hover {
+            color: #0056b3;
+        }
+
+        /* 遮罩层 */
+        .alert {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, .5);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000; /* 高的z-index值 */
+
+
+        }
+
+        .alert-body {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px 40px;
+            border: 1px solid #888;
+            width: 30%;
+        {#border-radius: 5px;#} box-shadow: 5px 5px 20px #5e5e5e;
+
+
+        }
+
+        .alert-body h2 {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .alert-body input {
+            margin-top: 10px;
+        }
+
+        .circle-image {
+            border-radius: 50%; /* 使图片变为圆形的关键CSS属性 */
+            overflow: hidden; /* 防止图片边缘被裁剪 */
+            width: 40px; /* 设置图片宽度 */
+            height: 40px; /* 设置图片高度 */
+            margin-top: 5px;
+        }
+
+        .circle-image img {
+            width: 100%; /* 确保图片填满容器 */
+            height: auto; /* 高度自适应 */
+        }
+        
+        
         a {
             text-decoration: none; /* 移除下划线 */
         }
@@ -28,16 +264,101 @@
             width: 100%; /* 确保图片填满容器 */
             height: auto; /* 高度自适应 */
         }
+        
+        
+        
 
+        {% block style %}
+        {% endblock %}
     </style>
+</head>
+<body>
+
+<nav class="navbar navbar-default">
+    <div class="container">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                    data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="#">服装推荐管理系统</a>
+        </div>
+
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <ul class="nav navbar-nav">
+                <li class="active"><a href="/product/list/">商品管理 <span class="sr-only">(current)</span></a></li>
+                <li class="active"><a href="/user/list/">用户管理 <span class="sr-only">(current)</span></a></li>
+                <li class="active"><a href="/admin/list/">管理员<span class="sr-only">(current)</span></a></li>
+                <li class="active"><a href="#">Link <span class="sr-only">(current)</span></a></li>
+            </ul>
+
+            <ul class="nav navbar-nav navbar-right">
+
+                {% if request.session.info.account_number %}
+                    <li class="circle-image active">
+                        <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg" alt="圆形图片">
+                    </li>
+                    <li class="dropdown">
+
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+
+                           aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/admin/{{ request.session.info.account_number }}/home/">主页</a></li>
+                            <li><a href="#">Another action</a></li>
+                            <li><a href="#">Something else here</a></li>
+                            <li role="separator" class="divider"></li>
+                            <li><a href="/logout/">注销</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="active"><a href="/admin/login/">登录 <span class="sr-only">(current)</span></a></li>
+                    <li class="active"><a href="/admin/register/">注册 <span class="sr-only">(current)</span></a></li>
+                {% endif %}
 
 
+            </ul>
+        </div><!-- /.navbar-collapse -->
 
 
-{% endblock %}
-{% block content %}
+    </div><!-- /.container-fluid -->
+</nav>
+
+{#登录弹窗#}
+<div class="alert">
+    <div class="alert-body">
+        <h2>管理员登录</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for item in form %}
+                <div class="form-group">
+                    <label for="">{{ item.label }}</label>
+                    {{ item }}
+                    <span style="color:red">
+                                {{ item.errors.0 }}
+                            </span>
+                </div>
+            {% endfor %}
+            <div>
+                <a href="/admin/register/" target="_blank">无账号，点击注册</a>
+            </div>
+            <input type="submit" value="提交" class="btn btn-primary" id="admin_submit">
+        </form>
+    </div>
+
+</div>
 
 
+<div>
+   
+    
+    
+    
     <div class="search">
         <ul class="items">
             <li class="item">
@@ -66,7 +387,7 @@
     </div>
 
 
-    
+
 
     <div class="Bott">
         <div class="wrapper clearfix" style="margin: 0 auto">
@@ -75,9 +396,9 @@
                     <a href="/admin/{{ request.session.info.account_number }}/login" class="circle-image">
                         <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg"></a>
                     <p class="clearfix"><span class="fl">[{{ request.session.info.name }}]
-                    </span>
-                        {#                        <span class="fr logout">[退出登录]#}
-                        {#                    </span>#}
+{#                    </span>#}
+{#                                                <span class="fr logout">[退出登录]#}
+{#                                            </span>#}
                     </p>
                 </h3>
                 <div>
@@ -127,7 +448,41 @@
         </div>
     </div>
 
+    
+    
+    
+    
+    
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.js' %}"></script>
 
 
+<script>
+    let btn = document.querySelector('#login');
+    // 获得弹窗
+    let alertEl = document.querySelector('.alert');
+    let alert_body = document.querySelector('.alert-body')
 
+    btn.onclick = function (event) {
+        // 阻止事件冒泡到 window 对象
+        event.stopPropagation();
+        alertEl.style.display = 'flex';
+    };
+
+    // 点击模态窗口外部时关闭弹窗
+    window.onclick = function (event) {
+        // 检查点击事件的目标是否是弹窗元素或者弹窗的子元素
+        // 以及点击事件的目标是否不是登录按钮
+        if (alert_body !== event.target && !alert_body.contains(event.target) && event.target !== btn) {
+            alertEl.style.display = "none";
+        }
+    };
+</script>
+
+{% block js %}
 {% endblock %}
+
+</body>
+</html>

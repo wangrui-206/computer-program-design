@@ -25,6 +25,14 @@ class Admin_login_auth(MiddlewareMixin):
 
             # 若都不是，就先登录，才能访问
             return redirect('/admin/login/')
+        else:
+            if request.path_info=="/home/page/" or request.path_info=="/user/register/" or request.path_info=="/user/login/" or request.path_info=="/image/code/":
+                return None
+            info_dict =request.session.get('info')
+            if info_dict:
+                return None
+            return redirect('/user/login/')
+
 
 
 from app01.models import *
