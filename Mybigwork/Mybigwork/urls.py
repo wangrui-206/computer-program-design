@@ -49,6 +49,7 @@ urlpatterns = [
     path('admin/login/', admin.admin_login),
     # path('admin/logout/',admin.admin_logout),
     path('admin/register/', admin.admin_register),
+    path('admin/<int:account_number>/home/', admin.admin_home),
 
     path('user/list/', user.user_list),
     path('user/add/', user.user_add),
@@ -58,6 +59,8 @@ urlpatterns = [
     path('user/<int:account_number>/suspension_or_unblock', user.user_suspension_or_unblock),
     path('user/login/', user.user_login),
     path('user/register/', user.user_register),
+
+    path('user/<int:account_number>/home/',user.user_home),
 
     path('image/code/', image_code_create.image_code),
 

@@ -291,4 +291,9 @@ def admin_register(request):
             return render(request, 'admin/admin_register.html', {'form': form})
 
 
+def admin_home(request,account_number):
+    contend={
+        'account_number': account_number,
+    }
+    return render(request, 'admin/admin_home.html',contend)
 

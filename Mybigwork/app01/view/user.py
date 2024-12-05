@@ -272,14 +272,13 @@ def user_register(request):
                 'is_staff': 0,
             }
             return redirect('/home/page')
-
-        # if form.is_valid():
-        #     form.save()
-        #     request.session['info'] = {
-        #         'account_number': form.cleaned_data['account_number'],
-        #         'name': form.cleaned_data['name'],
-        #         'is_staff': 0,
-        #     }
-        #     return redirect('/home/page/')
         else:
             return render(request, 'user/user_register.html', {'form': form})
+
+
+
+def user_home(request,account_number):
+    contend = {
+        'account_number': account_number,
+    }
+    return render(request, 'user/user_home.html', contend)

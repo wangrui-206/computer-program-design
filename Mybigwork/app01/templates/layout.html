@@ -3,8 +3,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>服装推荐</title>
+    <title>
+        {% block title %}
+        {% endblock %}
+
+    </title>
     <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/carts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/detail.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mygxin.css' %}">
+    <link rel="stylesheet" href="{% static 'css/proList.css' %}">
+    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
+
+
     {% block css %}
     {% endblock %}
 
@@ -83,7 +97,7 @@
             overflow: hidden; /* 防止图片边缘被裁剪 */
             width: 40px; /* 设置图片宽度 */
             height: 40px; /* 设置图片高度 */
-            margin-top:5px;
+            margin-top: 5px;
         }
 
         .circle-image img {
@@ -122,23 +136,30 @@
             </ul>
 
             <ul class="nav navbar-nav navbar-right">
-               
-                <li class="circle-image active">
-                    <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg" alt="圆形图片">
-                </li>
-                <li class="dropdown">
 
-                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                {% if request.session.info.account_number %}
+                    <li class="circle-image active">
+                        <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg" alt="圆形图片">
+                    </li>
+                    <li class="dropdown">
 
-                       aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#">Action</a></li>
-                        <li><a href="#">Another action</a></li>
-                        <li><a href="#">Something else here</a></li>
-                        <li role="separator" class="divider"></li>
-                        <li><a href="/logout/">注销</a></li>
-                    </ul>
-                </li>
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+
+                           aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/admin/{{ request.session.info.account_number }}/home/">主页</a></li>
+                            <li><a href="#">Another action</a></li>
+                            <li><a href="#">Something else here</a></li>
+                            <li role="separator" class="divider"></li>
+                            <li><a href="/logout/">注销</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="active"><a href="/admin/login/">登录 <span class="sr-only">(current)</span></a></li>
+                    <li class="active"><a href="/admin/register/">注册 <span class="sr-only">(current)</span></a></li>
+                {% endif %}
+
+
             </ul>
         </div><!-- /.navbar-collapse -->
 

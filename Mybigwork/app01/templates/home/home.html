@@ -5,6 +5,14 @@
     <meta charset="UTF-8">
     <title>服装推荐</title>
     <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/carts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/detail.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mygxin.css' %}">
+    <link rel="stylesheet" href="{% static 'css/proList.css' %}">
+    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
     {% block css %}
     {% endblock %}
 
@@ -37,29 +45,28 @@
             background-color: rgba(255, 255, 255, 0.6); /* 白色背景，70% 透明度 */
             z-index: -1; /* 确保它位于内容下方 */
         }
-        
-        
+
+
         .circle-image {
             border-radius: 50%; /* 使图片变为圆形的关键CSS属性 */
             overflow: hidden; /* 防止图片边缘被裁剪 */
             width: 40px; /* 设置图片宽度 */
             height: 40px; /* 设置图片高度 */
-            margin-top:5px;
+            margin-top: 5px;
         }
 
         .circle-image img {
             width: 100%; /* 确保图片填满容器 */
             height: auto; /* 高度自适应 */
         }
-        
-        
+
 
         {% block style %}
         {% endblock %}
     </style>
 </head>
 <body>
- <div class="overlay"></div>
+<div class="overlay"></div>
 <nav class="navbar navbar-default">
     <div class="container">
         <!-- Brand and toggle get grouped for better mobile display -->
@@ -84,21 +91,34 @@
             </ul>
 
             <ul class="nav navbar-nav navbar-right">
-{#                <li><a href="#">你好</a></li>#}
-                 <li class="circle-image active">
-                    <img src="{{ MEDIA_URL }}{{ request.user.image }}.jpg" alt="圆形图片">
-                </li>
-                <li class="dropdown">
-                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
-                       aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
-                    <ul class="dropdown-menu">
-                        <li><a href="/user/{{ request.session.info.account_number }}/update">编辑</a></li>
-                        <li><a href="#">Another action</a></li>
-                        <li><a href="#">Something else here</a></li>
-                        <li role="separator" class="divider"></li>
-                        <li><a href="/logout/">注销</a></li>
-                    </ul>
-                </li>
+
+                {% if request.session.info.account_number %}
+{#                    <li><a href="#">你好</a></li>#}
+                    <li class="circle-image active">
+                        <img src="{{ MEDIA_URL }}{{ request.user.image }}.jpg" alt="圆形图片">
+                    </li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                           aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/user/{{ request.session.info.account_number }}/home/">主页</a></li>
+                            <li><a href="/user/{{ request.session.info.account_number }}/update">编辑</a></li>
+                            <li><a href="#">Another action</a></li>
+                            <li><a href="#">Something else here</a></li>
+                            <li role="separator" class="divider"></li>
+                            <li><a href="/logout/">注销</a></li>
+                        </ul>
+                    </li>
+
+
+                {% else %}
+                    <li class="active"><a href="/user/login/">登录 <span class="sr-only">(current)</span></a></li>
+                    <li class="active"><a href="/user/register/">注册 <span class="sr-only">(current)</span></a></li>
+
+
+                {% endif %}
+
+
             </ul>
         </div>
 
