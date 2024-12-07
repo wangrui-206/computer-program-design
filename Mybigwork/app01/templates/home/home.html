@@ -5,14 +5,6 @@
     <meta charset="UTF-8">
     <title>服装推荐</title>
     <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
-{#    <link rel="stylesheet" href="{% static 'css/carts.css' %}">#}
-{#    <link rel="stylesheet" href="{% static 'css/detail.css' %}">#}
-{#    <link rel="stylesheet" href="{% static 'css/index.css' %}">#}
-{#    <link rel="stylesheet" href="{% static 'css/login.css' %}">#}
-{#    <link rel="stylesheet" href="{% static 'css/mygxin.css' %}">#}
-{#    <link rel="stylesheet" href="{% static 'css/proList.css' %}">#}
-{#    <link rel="stylesheet" href="{% static 'css/public.css' %}">#}
-{#    <link rel="stylesheet" href="{% static 'css/reset.css' %}">#}
     {% block css %}
     {% endblock %}
 
@@ -93,10 +85,21 @@
             <ul class="nav navbar-nav navbar-right">
 
                 {% if request.session.info.account_number %}
-{#                    <li><a href="#">你好</a></li>#}
-                    <li class="circle-image active">
-                        <img src="{{ MEDIA_URL }}{{ request.user.image }}.jpg" alt="圆形图片">
-                    </li>
+                    {#                    <li><a href="#">你好</a></li>#}
+                    {% if request.user.image %}
+                        <li class="circle-image active">
+                            <img src="{{ MEDIA_URL }}{{ request.user.image }}.jpg" alt="圆形图片">
+                        </li>
+                    {% elif request.admin.image %}
+                        <li class="circle-image active">
+                            <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg" alt="圆形图片">
+                        </li>
+                    {% endif %}
+
+
+
+
+
                     <li class="dropdown">
                         <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
                            aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
