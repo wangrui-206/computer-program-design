@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Login</title>
+    <title>管理员注册</title>
     <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
     <style>
         body {
@@ -46,7 +46,7 @@
         {% csrf_token %}
 
         {% for item in form %}
-            {% if item.name != 'image' %}
+            {% if item.name != 'image' and item.name != 'code' %}
                 <div class="form-group">
                     <label for="">{{ item.label }}</label>
                     {{ item }}
@@ -58,20 +58,38 @@
             {% if item.name == "image" %}
                 <!-- 图片预览 -->
                 {% if form.instance.image %}
-                    <img src="{{ MEDIA_URL }}images_users/default.jpg" alt="Current Image"
+                    <div><label>头像</label></div>
+
+                    <img src="{{ MEDIA_URL }}images_users/default.jpg" id="profile" alt="Current Image"
                          style="max-width: 100px; max-height: 100px; cursor:pointer;"
                          id="picture">
                     <input class="file-upload" type="file" placeholder="重选图片" accept="image/*" value="选择头像"
                            name="image"/>
                 {% endif %}
             {% endif %}
+            {% if item.name == "code" %}
+            <div class="form-group">
+                <label for="id_code">图片验证码</label>
+                <div class="row">
+                    <div class="col-xs-7">
+                        {{ form.code }}
+                        {#                    <input type="text" class="form-control" placeholder="请输入图片验证码">#}
+                        <span style="color: red;">{{ form.code.errors.0 }}</span>
+                    </div>
+                    <div class="col-xs-5">
+                        <img src="/image/code/" id="image_code">
+                    </div>
+                </div>
+            </div>
+        {% endif %}
         {% endfor %}
+
+
+        
         <input type="submit" value="提交" class="btn btn-primary">
     </form>
-    
-    
-    
-    
+
+
 </div>
 
 <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
@@ -86,8 +104,17 @@
                 if (!files.length) {
                     return;
                 }
-                $("img").attr("src", window.URL.createObjectURL(files[0]))
+                $("#profile").attr("src", window.URL.createObjectURL(files[0]))
             }
         )
+        //第一种：点击图片执行切换
+        window.onload = function () {
+            //获取图片对象
+            var img = document.getElementById("image_code");
+            img.onclick = function () {
+                img.src = "/image/code/?t=" + new Date().getTime();
+            }
+        }
     </script>
+
 {% endblock %}

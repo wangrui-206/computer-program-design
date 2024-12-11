@@ -22,7 +22,6 @@ class UserForm(ModelForm):
             'password': forms.PasswordInput(),
         }
 
-
 from django.core.serializers import serialize
 
 
@@ -38,10 +37,16 @@ def user_list(request):
 
 class UserAddForm(ModelForm):
     verify_pwd = forms.CharField(widget=forms.PasswordInput, label="确认密码")
+    code = forms.CharField(
+        label="验证码",
+        widget=forms.TextInput(attrs={'placeholder': '请输入图片验证码', 'class': 'form-control'}),
+        required=True,
+        error_messages={'required': '验证码不能为空'}
+    )
 
     class Meta:
         model = User
-        fields = ['account_number', 'name', 'password', "verify_pwd",'image']
+        fields = ['account_number', 'name', 'password', "verify_pwd",'image','code']
         widgets = {
             'password': forms.PasswordInput(attrs={'class': 'form-control'}),
         }
@@ -246,7 +251,12 @@ def user_register(request):
         form = UserAddForm(request.POST, request.FILES)
 
         if form.is_valid():
-            print(form.cleaned_data)
+            # 验证码校验
+            input_code = form.cleaned_data.pop('code')
+            code = request.session.get('image_code', "")
+            if input_code.upper() != code.upper():
+                form.add_error("code", "验证码错误")
+                return render(request, 'user/user_register.html', {'form': form})
             # 保存表单数据到实例，但不提交到数据库
             new_date = form.save(commit=False)
             # 检查是否有文件上传
