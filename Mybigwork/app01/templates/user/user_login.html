@@ -36,6 +36,26 @@
             margin-top: 10px;
             text-align: center;
         }
+
+        #admin_account {
+            display: none; /* 默认不显示 */
+            position: fixed; /* 使用fixed定位，相对于视口定位 */
+            top: 30%; /* 从顶部开始向下偏移50% */
+            left: 50%; /* 从左侧开始向右偏移50% */
+            transform: translate(-50%, -50%); /* 使用transform进行居中 */
+            width: 30%; /* 可以根据需要调整宽度 */
+            height: 30%; /* 可以根据需要调整高度 */
+            background-color: #b9def0;
+            z-index: 1000; /* 确保弹窗在最上层 */
+            justify-content: center; /* 水平居中 */
+            align-items: center; /* 垂直居中 */
+            flex-direction: column; /* 子元素垂直排列 */
+            margin: 50px auto;
+            padding: 20px 40px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
     </style>
 </head>
 <body>
@@ -72,9 +92,37 @@
         <div>
             <a href="/user/register/" target="_blank">无账号，点击注册</a>
         </div>
+        <div style="float: right">
+            {#            <a href="#" id="admin_reset" target="_blank">忘记密码</a>#}
+            <input type="button" id="admin_reset" value="忘记密码">
+        </div>
         <input type="submit" value="登录" class="btn btn-primary" style="margin-top: 10px">
     </form>
 </div>
+
+
+<div class="container"
+
+        {#     style="display: none;background-color:#dfe0e1;width: 50%;justify-content: center;align-items: center;"#}
+     id="admin_account">
+    <form action="" method="post" novalidate>
+        <div style="padding: 10px">
+            <h3>
+                找回账号
+            </h3>
+
+        </div>
+        <input type="text" placeholder="请输入要找回的账号" style="margin: 10px" class="form-control"
+               id="account_number">
+        <div style="display: flex;justify-content: center;">
+            <input type="button" id="account_submit" class="btn btn-primary" value="提交">
+        </div>
+
+
+    </form>
+
+</div>
+
 </body>
 </html>
 
@@ -85,8 +133,61 @@
         //获取图片对象
         var img = document.getElementById("image_code");
         img.onclick = function () {
-            img.src ="/image/code/?t=" + new Date().getTime();
+            img.src = "/image/code/?t=" + new Date().getTime();
         }
+
+
+        // 获取重置按钮和弹窗对象
+        var resetBtn = document.getElementById("admin_reset");
+        var accountDiv = document.getElementById("admin_account");
+
+        // 弹窗显示函数
+        function showAccountDiv() {
+            accountDiv.style.display = "flex";
+            // 设置弹窗外点击隐藏弹窗的事件监听器
+            document.addEventListener('click', hideOnOutsideClick);
+        }
+
+        // 弹窗隐藏函数
+        function hideAccountDiv() {
+            accountDiv.style.display = "none";
+            // 移除事件监听器
+            document.removeEventListener('click', hideOnOutsideClick);
+        }
+
+        // 重置按钮点击事件
+        resetBtn.onclick = function (event) {
+            showAccountDiv();
+            // 阻止事件冒泡，防止触发页面点击隐藏弹窗
+            event.stopPropagation();
+        };
+
+        // 页面点击隐藏弹窗的函数
+        function hideOnOutsideClick(event) {
+            // 检查点击事件的目标是否是弹窗或其子元素
+            if (!accountDiv.contains(event.target)) {
+                hideAccountDiv();
+            }
+        }
+
+
     }
+
+
+    document.getElementById('account_submit').addEventListener('click', function () {
+        // 获取输入框中的值
+        var account = document.getElementById('account_number').value;
+
+        // 确保输入的是数字
+        if (!isNaN(account) && account.trim() !== '') {
+            // 构建新的URL
+            var newUrl = '/user/' + parseInt(account) + '/reset';
+
+            // 在新窗口中打开URL
+            window.open(newUrl, '_blank');
+        } else {
+            alert('Please enter a valid account number.');
+        }
+    });
 </script>
 

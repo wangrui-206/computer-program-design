@@ -41,6 +41,9 @@ class Admin_login_auth(MiddlewareMixin):
             # re_path(r'^admin/(?P<product_id>\d+)/reset/$', name='admin-reset'),
             re.compile(r'^/admin/\d+/reset$')
         ]
+        self.user_url_in=[
+            re.compile(r'^/user/\d+/reset$'),
+        ]
 
         # self.admin_reset_url_in = re.compile(r'^/admin/(?P<account_number>\d+)/reset/$')
 
@@ -79,6 +82,9 @@ class Admin_login_auth(MiddlewareMixin):
             if request.path_info == "/image/code/":
                 return None
             for item in self.admin_url_in:
+                if item.match(request.path_info):
+                    return None
+            for item in self.user_url_in:
                 if item.match(request.path_info):
                     return None
             for item in self.admin_url_regexes:

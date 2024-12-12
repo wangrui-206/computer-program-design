@@ -292,3 +292,62 @@ def user_home(request,account_number):
         'account_number': account_number,
     }
     return render(request, 'user/user_home.html', contend)
+
+
+
+
+class UserResetModelForm(UserAddForm):
+    class Meta:
+        model=User
+        fields=['password','verify_pwd','code']
+        widgets = {
+            'password': forms.PasswordInput(attrs={'class': 'form-control'}),
+        }
+
+    def clean_password(self):
+        old_password=self.instance.password
+        new_password=md5(self.cleaned_data.get('password'))
+        if_same=User.objects.filter(account_number=self.instance.account_number,password=new_password)
+        if if_same:
+            raise ValidationError("新旧密码不能相同!")
+        else:
+            return new_password
+
+
+
+def user_reset(request,account_number):
+    data = User.objects.filter(account_number=account_number).first()
+    if not data:
+        # 如果没有找到对应的用户，可以返回一个错误信息或者重定向
+        return HttpResponse("无该用户！")
+    if request.method == 'GET':
+        data=User.objects.filter(account_number=account_number).first()
+        form = UserResetModelForm()
+        contend={
+            'form':form,
+            'account_number':account_number,
+        }
+        return render(request, 'user/user_reset.html', contend)
+    else:
+        form = UserResetModelForm(request.POST, request.FILES)
+        # print(form)
+        if form.is_valid():
+            # 验证码校验
+            input_code = form.cleaned_data.pop('code')
+            code = request.session.get('image_code', "")
+            if input_code.upper() != code.upper():
+                form.add_error("code", "验证码错误")
+                return render(request, 'user/user_reset.html', {'form': form})
+            if_exist=User.objects.filter(account_number=account_number,password=form.cleaned_data['password']).first()
+            if if_exist:
+                form.add_error("password","新旧密码不能相同！")
+                return render(request, 'user/user_reset.html', {'form': form})
+            User.objects.filter(account_number=account_number).update(password=form.cleaned_data['password'])
+            return redirect('/user/login/')
+        else:
+            form=UserResetModelForm(request.POST, request.FILES)
+            contend = {
+                'form': form,
+                'account_number': account_number,
+            }
+            return render(request, 'user/user_reset.html', contend)

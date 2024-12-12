@@ -61,6 +61,7 @@ urlpatterns = [
     path('user/register/', user.user_register),
 
     path('user/<int:account_number>/home/',user.user_home),
+    path('user/<int:account_number>/reset',user.user_reset),
 
     path('image/code/', image_code_create.image_code),
 
