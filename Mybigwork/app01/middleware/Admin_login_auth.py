@@ -79,6 +79,9 @@ class Admin_login_auth(MiddlewareMixin):
 
 
         else:
+            info_dict = request.session.get('info')
+            if info_dict==1:
+                return None
             if request.path_info == "/image/code/":
                 return None
             for item in self.admin_url_in:

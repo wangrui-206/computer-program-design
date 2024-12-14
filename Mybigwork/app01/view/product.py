@@ -142,3 +142,10 @@ def product_add(request):
 
 def product_purchase(request):
     return render(request, 'product/product_purchase.html')
+
+
+from app01.utils.product_recommendation import recommend_products
+def product_recommend(request):
+    id=4
+    products=recommend_products(request,id=id)
+    return HttpResponse(products)
