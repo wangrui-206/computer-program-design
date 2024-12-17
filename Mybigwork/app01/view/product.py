@@ -149,3 +149,9 @@ def product_recommend(request):
     id=4
     products=recommend_products(request,id=id)
     return HttpResponse(products)
+
+
+from app01.utils.comment_cloud import generate_wordcloud
+def product_comments_wordcloud(request, product_id):
+    image_base64 = generate_wordcloud(product_id)
+    return render(request, 'product/product_comment_cloud.html', {'wordcloud_image': image_base64})

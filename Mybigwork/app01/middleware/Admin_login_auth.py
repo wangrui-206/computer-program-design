@@ -57,10 +57,10 @@ class Admin_login_auth(MiddlewareMixin):
 
         print(request.path)  # 有的页面只有管理员能够进入
         # print("admin_url_patterns:",self.admin_url_patterns)
-        if request.path in self.admin_url_patterns:
+        if request.path in self.admin_url_patterns or request.path_info.startswith("/product/list/"):
 
             # 获取用户请求的URL，如果是login，就放行
-            if request.path_info == "/admin/login/" or request.path_info == "/admin/register/" or request.path_info == "/image/code/":
+            if request.path_info == "/admin/login/" or request.path_info == "/admin/register/" or request.path_info == "/image/code/" :
                 return None
 
             # 如果当前用户有cookie，就放行

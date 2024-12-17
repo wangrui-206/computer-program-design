@@ -43,6 +43,10 @@ urlpatterns = [
 
     path('product/recommend/', product.product_recommend),
 
+
+    path('product/<int:product_id>/commentcloud/', product.product_comments_wordcloud),
+
+
     path('admin/list/', admin.admin_list),
     path('admin/add/', admin.admin_add),
     path('admin/<int:account_number>/delete', admin.admin_delete),
