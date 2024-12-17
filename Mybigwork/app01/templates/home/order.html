@@ -1,0 +1,171 @@
+{% extends 'home/home.html' %}
+{% load static %}
+
+{% block css %}
+    <link rel="stylesheet" href="{% static 'css/public.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/proList.css' %}" type="text/css">
+
+{% endblock %}
+{% block style %}
+    body {
+    background: none; /* 设置页面无背景 */
+    }
+    .on {
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); /* 阴影效果 */
+    border: 10px solid #007bff; /* 边框 */
+    }
+{% endblock %}
+
+{% block content %}
+
+    <div class="order cart mt">
+        <!-----------------site------------------->
+        <div class="site">
+            <p class="wrapper clearfix">
+                <span class="fl">订单确认</span>
+            </p>
+        </div>
+        <!-----------------orderCon------------------->
+        <div class="orderCon wrapper clearfix">
+            <div class="orderL fl">
+                <!--------h3---------------->
+                <h3>收件信息</h3>
+                <!--------addres---------------->
+                <div class="addres clearfix">
+                    <div class="addre fl on">
+                        <div class="tit clearfix">
+                            <p class="fl"><span id="name_address">{{ addr.aname }}</span>
+                                <span class="default">[默认地址]</span>
+                            </p>
+                        </div>
+                        <div class="addCon">
+                            <p id="address_address">{{ addr.addr }}</p>
+                            <p id="phone_address">{{ addr.aphone }}</p>
+                        </div>
+                    </div>
+                </div>
+                <h3>支付方式</h3>
+                <!-----------------way---------------->
+                <div class="way clearfix">
+                    <img src="{% static 'img/way01.jpg' %}" name="alipay" class="payway">
+                    <img src="{% static 'img/way02.jpg' %}" name="wechat" class="payway">
+                    <img src="{% static 'img/way03.jpg' %}" name="union" class="payway">
+                </div>
+
+
+                <!--------dis---------------->
+
+            </div>
+            <div class="orderR fr">
+                <div class="msg">
+                    <h3>订单内容</h3>
+                    <!--------ul---------------->
+
+                    {% for cartitem in cartitem_list %}
+
+                        <ul class="clearfix" goodsid="{{ cartitem.goodsid }}" count="{{ cartitem.count }}">
+                            <li class="fl">
+                                <img src="{{ MEDIA_URL }}{{ cartitem.getGoods.image }}.jpg"
+                                     alt="{{ item.getGoods.type }}" width="87px" height="87px">
+                            </li>
+                            <li class="fl">
+                                <p></p>
+                                <p>{{ cartitem.getGoods.introduce }}</p>
+                                <p>数量：{{ cartitem.count }}</p>
+                            </li>
+                            <li class="fr">￥{{ cartitem.getTotalPrice }}</li>
+                        </ul>
+
+                    {% endfor %}
+
+
+                </div>
+                <!--------tips---------------->
+                <div class="tips">
+                    <p><span class="fl">商品金额：</span><span class="fr">￥{{ total_price }}</span></p>
+                    <p><span class="fl">优惠金额：</span><span class="fr">￥0.00</span></p>
+                    <p><span class="fl">运费：</span><span class="fr">免运费</span></p>
+                </div>
+                <!--------tips count---------------->
+                <div class="count tips">
+                    <p><span class="fl">合计：</span><span class="fr">￥{{ total_price }}</span></p>
+                </div>
+                <!--<input type="button" name="" value="去支付"> -->
+                <a href="javascript:;" id="pay" class="pay" onclick="javascript:;">去支付</a>
+            </div>
+        </div>
+    </div>
+
+
+{% endblock %}
+
+
+{% block js %}
+
+
+
+    <script src="{% static 'js/public.js' %}" type="text/javascript" charset="utf-8"></script>
+    <script src="{% static 'js/pro.js' %}" type="text/javascript" charset="utf-8"></script>
+    <script src="{% static 'js/user.js' %}" type="text/javascript" charset="utf-8"></script>
+
+
+
+
+    <script>
+        // 初始化支付方式选择
+        $('.payway').click(function () {
+            // 移除所有图片的选中样式
+            $('.payway').removeClass('on');
+            // 为当前点击的支付方式添加选中样式
+            $(this).addClass('on');
+        });
+
+        $("#pay").click(function (e) {
+            e.preventDefault(); // 阻止链接默认行为
+
+            // 检查是否选择了支付方式
+            var payway = $('.way .on').attr('name');
+            if (!payway) {
+                alert('请选择支付方式');
+                return;
+            }
+
+            var cartitems = [];
+            $.each($('.msg ul'), function (index, item) {
+                cartitems.push({
+                    "goodsid": $(item).attr('goodsid'),
+                    "count": $(item).attr('count')
+                });
+            });
+
+            // 拼接请求参数
+            var params = {
+                address: '{{ addr.id }}',
+                payway: payway,
+                cartitems: JSON.stringify(cartitems),
+                totalPrice: '{{ total_price }}'
+            };
+
+            // 发送AJAX请求
+            $.ajax({
+                url: '/toPay/',
+                type: 'POST',
+                data: params,
+                dataType: 'json',
+                success: function (response) {
+                    if (response.success) {
+                        // 跳转到订单详情页面
+                        window.location.href = '/order/detail/' + response.order_id;
+                    } else {
+                        alert('订单创建失败，请稍后再试');
+                    }
+                },
+                error: function () {
+                    alert('网络错误，请稍后再试');
+                }
+            });
+        });
+    </script>
+
+
+{% endblock %}

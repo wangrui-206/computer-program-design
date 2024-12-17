@@ -24,6 +24,305 @@
             flex-direction: column;
             justify-content: center;
         }
+
+        .size-selector {
+            margin-bottom: 20px;
+        }
+
+        .quantity-adjuster {
+            margin-bottom: 30px;
+        }
+
+        .purchase-buttons button {
+            margin-right: 10px;
+        }
+
+        /* 数量调节器样式 */
+        .num {
+            display: flex;
+            align-items: center;
+        }
+
+        .num input[type="number"] {
+            width: 50px;
+            text-align: center;
+            margin: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+        }
+
+        .num .jian,
+        .num .jia {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .num .jian:hover,
+        .num .jia:hover {
+            background-color: #f0f0f0;
+        }
+
+
+        .comment {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .circle-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 15px;
+        }
+
+        .circle-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .rating {
+            display: inline-block;
+        }
+
+        .star {
+            font-size: 1.5em;
+            color: #ccc;
+        }
+
+        .filled {
+            color: #f65a5a;
+        }
+
+        .date {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .contentWrapper {
+            margin-top: 10px;
+        }
+
+        .content {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .comment-images {
+            margin-top: 15px;
+        }
+
+        .comment-image img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+
+        .no-comments {
+            text-align: center;
+            font-size: 16px;
+            color: #777;
+        }
+
+
+        .btn-group {
+            margin-bottom: 10px;
+        }
+
+        .btn-group span {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .btn-group a {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .btn-group a:hover {
+            color: #000;
+        }
+
+        .thumbnail {
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* 默认阴影效果 */
+            transition: transform 0.3s ease, box-shadow 0.3s;
+            border-radius: 5px; /* 添加圆角 */
+            overflow: hidden; /* 防止内容溢出 */
+        }
+
+        .thumbnail:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transform: scale(1.05);
+        }
+
+        .thumbnail img {
+            width: 250px; /* 调整缩略图宽度 */
+            height: 250px;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto;
+            border-radius: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .thumbnail:hover img {
+            transform: scale(1.05);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+        }
+
+        .pagination li {
+            margin: 0 5px;
+        }
+
+        .pagination li a {
+            text-decoration: none;
+            color: #333;
+            padding: 8px 12px;
+            display: block;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+
+        /* 当前页的样式 */
+        .pagination li.active a {
+            background-color: #02777c;
+            color: white;
+            border: 1px solid #02777c;
+        }
+
+        /* 鼠标悬停时的样式 */
+        .pagination li a:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* 禁用状态的样式 */
+        .pagination li.disabled a {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 跳转输入框和按钮的样式 */
+        .pagination .page-jump input,
+        .pagination .page-jump button {
+            padding: 5px 10px;
+            margin-left: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .pagination .page-jump button {
+            cursor: pointer;
+            background-color: #006c59;
+            color: white;
+            border: none;
+        }
+
+        .pagination .page-jump button:hover {
+            background-color: #048c72;
+        }
+
+
+        .recommend-header {
+            position: relative;
+            font-family: 'Arial', sans-serif;
+            color: #000000;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        .recommend-header:after {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 3px;
+            background-color: #11b897; /* 设置装饰线颜色 */
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .comment-image img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .comment-images {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        /* 美化按钮样式 */
+        #toggle-comments {
+            background-color: #6cd2dc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        #toggle-comments:hover {
+            background-color: #02777c; /* 鼠标悬停时背景颜色 */
+        }
+
+        /* 将按钮放置在最右边 */
+        .toggle-comments-container {
+            text-align: right;
+        }
+
+        /* 如果需要使用flexbox布局来放置按钮 */
+        .comments-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toggle-comments-container {
+            margin-top: auto;
+        }
+
+
     </style>
 {% endblock %}
 
@@ -32,9 +331,7 @@
         <div class="row">
             <!-- 图片列 -->
             <div class="col-md-6 product-image-container">
-                {#            <img src="{{ product.image.url }}" alt="{{ product.type }}" class="product-image">#}
                 <img src="{{ MEDIA_URL }}{{ product.image }}.jpg" alt="{{ product.type }}" class="product-image">
-
             </div>
             <!-- 文字列 -->
             <div class="col-md-6">
@@ -42,9 +339,214 @@
                     <h1>{{ product.introduce }}</h1>
                     <h2 style="color: #ff9076;">￥{{ product.price }}</h2>
                     <h4 style="color: #515151;">已售{{ product.sale_volume }}</h4>
+
+                    <!-- 尺码选择 -->
+                    {#                <div class="size-selector">#}
+                    {#                    <label for="size">尺码:</label>#}
+                    {#                    <button type="button" class="btn btn-outline-secondary size-btn" data-size="S">S</button>#}
+                    {#                    <button type="button" class="btn btn-outline-secondary size-btn" data-size="M">M</button>#}
+                    {#                    <button type="button" class="btn btn-outline-secondary size-btn" data-size="L">L</button>#}
+                    {#                </div>#}
+
+                    <!-- 数量调节器 -->
+                    <div class="num">
+                        <div class="jian" onclick="changeCount(-1)">-</div>
+                        <input type="number" id="quantity" value="1" min="1" step="1" oninput="validateCount()">
+                        <div class="jia" onclick="changeCount(1)">+</div>
+                    </div>
+
+                    <form action="/home/cart/" method="post">
+                        <input name="goodsid" type="hidden" value="{{ product.id }}">
+                        <input name="count" type="hidden">
+                        <input name="flag" value="add" type="hidden">
+                        <p></p>
+                        {% csrf_token %}
+                        <button class="btn btn-primary" id="add-to-cart-btn">加入购物车</button>
+                    </form>
                 </div>
             </div>
         </div>
+
+
+        <!-- 用户评论模块 -->
+        <div class="comments-section">
+            <div class="page-header">
+                <h2>用户评论<small>comments</small></h2>
+            </div>
+            {% for comment in comments %}
+                <div class="comment">
+                    <div class="header">
+                        <div class="circle-image">
+                            <img src="{{ MEDIA_URL }}{{ comment.user.image }}.jpg" alt="圆形图片">
+                        </div>
+                        <div class="userInfo">
+                            <div class="userName">
+                                <span>{{ comment.user.name }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="meta">
+                        <div class="rating">
+                            <!-- 循环遍历 RATING_CHOICES 来显示星星 -->
+                            {% for value, label in comment.RATING_CHOICES %}
+                                {% if value <= comment.rating %}
+                                    <span class="star filled">&#9733;</span>
+                                {% else %}
+                                    <span class="star">&#9734;</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="date">{{ comment.created_at|date:"Y-m-d" }}</div>
+                    </div>
+                    <div class="contentWrapper">
+                        <div class="content">
+                            {{ comment.content }}
+                        </div>
+                    </div>
+                    <!-- 显示评论图片 -->
+                    {% if comment.images.exists %}
+                        <div class="comment-images">
+                            {% for image in comment.images.all %}
+                                <div class="comment-image">
+                                    <img src="{{ MEDIA_URL }}{{ image.image }}.jpg" alt="Comment Image">
+                                </div>
+                                {% if forloop.counter|divisibleby:4 and not forloop.last %}
+                                    </div>
+                                    <div class="comment-images">
+                                {% endif %}
+                            {% endfor %}
+                            </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="no-comments">目前还没有用户评论，快来发表你的看法吧！</p>
+            {% endfor %}
+            <!-- 分页 -->
+            <div id="pagination-container" class="container">
+                <ul class="pagination">
+                    {{ pagination_html|safe }}
+                </ul>
+            </div>
+            <!-- 折叠/展开按钮 -->
+            <div class="toggle-comments-container">
+                <button id="toggle-comments" class="btn">展开全部评论</button>
+            </div>
+        </div>
+
+
+        {# 商品推荐 #}
+        <div class="row mx-auto" style="max-width: 1400px;">
+            <h2 class="text-center recommend-header">推荐商品</h2>
+            {% for recommended_product in recommended_products %}
+                <div class="col-sm-6 col-md-3">
+                    <a href="{% url 'product_detail' recommended_product.id %}" style="text-decoration: none;">
+                        <div class="thumbnail">
+                            <img src="{{ MEDIA_URL }}{{ recommended_product.image }}.jpg"
+                                 alt="{{ recommended_product.introduce }}">
+                            <div class="caption text-center">
+                                <h4>{{ recommended_product.introduce|truncatechars:12 }}</h4>
+                                <h4 style="color: #ff9076;">￥{{ recommended_product.price }}</h4>
+                                <h5>已售{{ recommended_product.sale_volume }}</h5>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
     </div>
+
 {% endblock %}
 
+
+{% block js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var inventory = {{ product.inventory }}; // 从上下文获取库存数量
+            var quantityInput = document.getElementById('quantity');
+            quantityInput.max = inventory; // 设置输入框的最大值为库存数量
+
+            document.getElementById('add-to-cart-btn').addEventListener('click', function (event) {
+                event.preventDefault(); // 阻止表单默认提交
+                var quantity = parseInt(quantityInput.value);
+                if (quantity >= quantityInput.min && quantity <= quantityInput.max) {
+                    // 使用 AJAX 提交数据
+                    $.ajax({
+                        url: '/add_to_cart/{{ product.id }}/',
+                        type: 'POST',
+                        data: {
+                            goodsid: {{ product.id }},
+                            count: quantity,
+                            flag: 'add',
+                            csrfmiddlewaretoken: '{{ csrf_token }}' // 确保包含 CSRF 令牌
+                        },
+                        success: function (response) {
+                            // 处理成功响应
+                            alert('商品已成功添加到购物车！');
+                        },
+                        error: function (xhr, errmsg, err) {
+                            // 处理错误响应
+                            alert('发生错误，请稍后再试。');
+                        }
+                    });
+                } else {
+                    alert('请输入有效的数量。');
+                }
+            });
+        });
+
+        function changeCount(delta) {
+            var input = document.getElementById('quantity');
+            var currentValue = parseInt(input.value);
+            var newValue = currentValue + delta;
+            if (newValue >= input.min && newValue <= input.max) {
+                input.value = newValue;
+            }
+        }
+
+        function validateCount() {
+            var input = document.getElementById('quantity');
+            if (input.value < input.min) {
+                input.value = input.min;
+            } else if (input.value > input.max) {
+                input.value = input.max;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var comments = document.querySelectorAll('.comment');
+            var toggleButton = document.getElementById('toggle-comments');
+            var paginationContainer = document.getElementById('pagination-container');
+            var isExpanded = false;
+
+            // 初始只显示前3个评论，并隐藏分页
+            for (var i = 3; i < comments.length; i++) {
+                comments[i].style.display = 'none';
+            }
+            paginationContainer.style.display = 'none';
+
+            toggleButton.addEventListener('click', function () {
+                isExpanded = !isExpanded; // 切换展开/折叠状态
+                comments.forEach(function (comment, index) {
+                    if (isExpanded || index < 3) {
+                        comment.style.display = ''; // 显示评论
+                    } else {
+                        comment.style.display = 'none'; // 隐藏评论
+                    }
+                });
+
+                // 根据状态显示或隐藏分页
+                if (isExpanded) {
+                    paginationContainer.style.display = '';
+                } else {
+                    paginationContainer.style.display = 'none';
+                }
+
+                // 更新按钮文本
+                this.textContent = isExpanded ? '折叠评论' : '展开全部评论';
+            });
+        });
+
+    </script>
+
+
+{% endblock %}

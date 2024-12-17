@@ -23,16 +23,10 @@ def admin_list(request):
 
 class AdminAddModelForm(ModelForm):
     verify_pwd=forms.CharField(widget=forms.PasswordInput,label="确认密码")
-    code = forms.CharField(
-        label="请输入验证码",
-        widget=forms.TextInput(attrs={'placeholder': '请输入图片验证码', 'class': 'form-control'}),
-        required=True,
-        error_messages={'required': '验证码不能为空'}
-    )
 
     class Meta:
         model=Admin
-        fields=['account_number','name','password',"verify_pwd",'image','code']
+        fields=['account_number','name','password',"verify_pwd",'image']
         widgets={
             'password':forms.PasswordInput(attrs={'class':'form-control'}),
         }
@@ -143,7 +137,7 @@ def admin_update(request,account_number):
 class AdminResetModelForm(AdminAddModelForm):
     class Meta:
         model=Admin
-        fields=['password','verify_pwd','code']
+        fields=['password','verify_pwd']
         widgets = {
             'password': forms.PasswordInput(attrs={'class': 'form-control'}),
         }
@@ -152,26 +146,14 @@ class AdminResetModelForm(AdminAddModelForm):
         old_password=self.instance.password
         new_password=md5(self.cleaned_data.get('password'))
         if_same=Admin.objects.filter(account_number=self.instance.account_number,password=new_password)
-        if if_same:
+        if not if_same:
             raise ValidationError("新旧密码不能相同!")
         else:
             return new_password
 
-    def save(self, commit=True):
-        # 确保只更新密码，而不是创建新记录
-        instance = super(AdminResetModelForm, self).save(commit=False)
-        instance.password = self.cleaned_data['password']
-        if commit:
-            instance.save()
-        return instance
-
 def admin_reset(request,account_number):
-    data = Admin.objects.filter(account_number=account_number).first()
-    if not data:
-        # 如果没有找到对应的用户，可以返回一个错误信息或者重定向
-        return HttpResponse("无该用户！")
     if request.method == 'GET':
-        data=Admin.objects.filter(account_number=account_number).first()
+        # data=Admin.objects.filter(account_number=account_number).first()
         form = AdminResetModelForm()
         contend={
             'form':form,
@@ -180,19 +162,9 @@ def admin_reset(request,account_number):
         return render(request, 'admin/admin_reset.html', contend)
     else:
         form = AdminResetModelForm(request.POST, request.FILES)
-        # print(form)
         if form.is_valid():
-            # 验证码校验
-            input_code = form.cleaned_data.pop('code')
-            code = request.session.get('image_code', "")
-            if input_code.upper() != code.upper():
-                form.add_error("code", "验证码错误")
-                return render(request, 'admin/admin_reset.html', {'form': form})
-            if_exist=Admin.objects.filter(account_number=account_number,password=form.cleaned_data['password']).first()
-            if if_exist:
-                form.add_error("password","新旧密码不能相同！")
-                return render(request, 'admin/admin_reset.html', {'form': form})
             Admin.objects.filter(account_number=account_number).update(password=form.cleaned_data['password'])
+            print(form.cleaned_data['password'])
             return redirect('/admin/list')
         else:
             form=AdminResetModelForm(request.POST, request.FILES)
@@ -256,6 +228,7 @@ def admin_login(request):
     if request.method == 'POST':
         obj = LoginForm(request.POST)
         if obj.is_valid():
+            print("obj",obj.cleaned_data)
             # 验证码校验
             input_code=obj.cleaned_data.pop('code')
             code=request.session.get('image_code',"")
@@ -292,12 +265,6 @@ def admin_register(request):
     else:
         form = AdminAddModelForm(request.POST, request.FILES)
         if form.is_valid():
-            # 验证码校验
-            input_code = form.cleaned_data.pop('code')
-            code = request.session.get('image_code', "")
-            if input_code.upper() != code.upper():
-                form.add_error("code", "验证码错误")
-                return render(request, 'admin/admin_register.html', {'form': form})
             # 保存表单数据到实例，但不提交到数据库
             new_date = form.save(commit=False)
             # 检查是否有文件上传

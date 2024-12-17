@@ -7,7 +7,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 
-def recommend_products(request, id,number=3):
+def recommend_products(request, id,number=8):
     """
     实现商品推荐，计算商品之间的相似度并返回前number个相似商品
     """

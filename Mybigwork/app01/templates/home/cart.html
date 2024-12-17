@@ -1,0 +1,371 @@
+{% extends 'home/home.html' %}
+{% load static %}
+
+{% block style %}
+    <style>
+
+        .table {
+            background-color: #ffffff;
+        }
+
+        h1 {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .text-right h3 {
+            color: #ff9076;
+            font-size: 1.5em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .product-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .circle-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #a5a5a5;
+            border-radius: 50%;
+            background-color: transparent;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .circle-checkbox:checked {
+            background-color: rgb(165, 165, 165);
+        }
+
+        .circle-checkbox:checked::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #515151;
+        }
+
+        .num {
+            display: flex;
+            align-items: center;
+        }
+
+        .jian, .jia {
+            cursor: pointer;
+            padding: 5px;
+            border: 1px solid #ddd;
+        }
+
+        input[type="number"] {
+            width: 50px;
+            text-align: center;
+            margin: 0 5px;
+        }
+
+        .btn-custom-settlement {
+            background-color: #ff4757;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+
+        /* 鼠标悬停时的样式 */
+        .btn-custom-settlement:hover {
+            background-color: #b80404; /* 悬停时改变背景颜色 */
+        }
+
+        /* 鼠标按下时的样式 */
+        .btn-custom-settlement:active {
+            background-color: #b80404; /* 按下时改变背景颜色 */
+        }
+
+        /* 订单行样式 */
+        .order_lists {
+            cursor: pointer; /* 改变鼠标指针为指针样式 */
+            transition: background-color 0.3s; /* 平滑过渡背景色变化 */
+        }
+
+        /* 鼠标悬停时的样式 */
+        .order_lists:hover {
+            background-color: #f5f5f5; /* 悬停时背景色变为浅灰色 */
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>购物车</h1>
+        {% if cart_items %}
+            <form>
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th><input type="checkbox" id="select-all" class="circle-checkbox"/></th>
+                        <th>图片</th>
+                        <th>商品</th>
+                        <th>价格</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in cart_items %}
+                        <tr class="order_lists" goodsid="{{ item.goodsid }}"
+                            data-url="{% url 'product_detail' item.goodsid.id %}">
+                            <td><input type="checkbox" name="selected_items" value="{{ item.goodsid.id }}"
+                                       class="circle-checkbox"/></td>
+                            <td><img src="{{ MEDIA_URL }}{{ item.goodsid.image }}.jpg" alt="{{ item.goodsid.type }}"
+                                     class="product-image"></td>
+                            <td>{{ item.goodsid.introduce }}</td>
+                            <td>{{ item.goodsid.price }}</td>
+                            <td>
+                                {#                                <div class="num">#}
+                                {#                                    <div class="jian" onclick="changeCount({{ item.goodsid.id }}, -1)">-</div>#}
+                                {#                                    <input type="number" class="quantity" id="quantity_{{ item.goodsid.id }}"#}
+                                {#                                           value="{{ item.count }}"#}
+                                {#                                           min="1" step="1" oninput="validateCount({{ item.goodsid.id }})">#}
+                                {#                                    <div class="jia" onclick="changeCount({{ item.goodsid.id }}, 1)">+</div>#}
+                                {#                                </div>#}
+                                {{ item.count }}
+                            </td>
+                            <td>{{ item.getTotalPrice }}</td>
+                            <td>
+                                <form action="javascript:;" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger"
+                                            onclick="removeCartItem({{ item.goodsid.id }})">移除
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <div class="text-right">
+                    <h3>总计: 0.00</h3>
+                    <button class="btn btn-custom-settlement" onclick="submitOrder()"><a href="javascript:;"
+                                                                                         id="jiesuan">结算</a></button>
+                </div>
+            </form>
+        {% else %}
+            <p>您的购物车是空的。</p>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+
+        function changeCount(productId, delta) {
+            var quantityInput = document.getElementById('quantity_' + productId);
+            var currentCount = parseInt(quantityInput.value);
+            if (!isNaN(currentCount)) {
+                var newCount = currentCount + delta;
+                if (newCount >= 1) {
+                    quantityInput.value = newCount;
+                    updateCartItem(productId, newCount);
+                }
+            }
+        }
+
+        function validateCount(productId) {
+            var quantityInput = document.getElementById('quantity_' + productId);
+            var count = parseInt(quantityInput.value);
+            if (isNaN(count) || count < 1) {
+                quantityInput.value = 1;
+            }
+        }
+
+        function updateCartItem(productId, count) {
+            var productRow = document.getElementById('product-row-' + productId);
+            if (productRow) {
+                var priceElement = productRow.querySelector('.product-price');
+                var price = parseFloat(priceElement.textContent);
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/update_cart_item_count/', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                xhr.onload = function () {
+                    if (xhr.status === 200) {
+                        var response = JSON.parse(xhr.responseText);
+                        if (response.status === 'success') {
+                            updateSubtotal(productId, count, price);
+                            calculateTotalPrice();
+                            location.reload();
+                        } else if (response.status === 'deleted') {
+                            productRow.remove();
+                            calculateTotalPrice();
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    } else {
+                        // 处理HTTP错误
+                        alert('An error occurred while updating the cart.');
+                    }
+                };
+                xhr.onerror = function () {
+                    // 处理网络错误
+                    alert('Network error.');
+                };
+                var data = JSON.stringify({
+                    'product_id': productId,
+                    'count': count
+                });
+                xhr.send(data);
+            }
+        }
+
+
+        function calculateTotalPrice() {
+            // 这里应该是一个 AJAX 请求，用于计算购物车中选中商品的总价
+            var selectedItems = [];
+            var checkboxes = document.querySelectorAll('input[name="selected_items"]:checked');
+            checkboxes.forEach(function (checkbox) {
+                selectedItems.push(checkbox.value);
+            });
+
+            if (selectedItems.length === 0) {
+                document.querySelector('.text-right h3').textContent = '总计: 0.00';
+                return;
+            }
+
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '/calculate_total_price/', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.status === 'success') {
+                        document.querySelector('.text-right h3').textContent = '总计: ' + response.total_price.toFixed(2);
+                    } else {
+                        // 处理错误情况
+                        alert(response.message);
+                    }
+                }
+            };
+            var data = JSON.stringify({
+                'selected_items': selectedItems
+            });
+            xhr.send(data);
+        }
+
+        function updateSubtotal(productId, count, price) {
+            var subtotalElement = document.getElementById('subtotal_' + productId);
+            subtotalElement.textContent = (count * price).toFixed(2);
+        }
+
+
+        function removeCartItem(productId) {
+            var csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '/remove_from_cart/' + productId + '/', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.setRequestHeader('X-CSRFToken', csrftoken);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        var response = JSON.parse(xhr.responseText);
+                        if (response.status === 'success') {
+                            location.reload();
+
+                        } else {
+                            alert(response.message);
+                        }
+                    } else {
+                        alert('Error: ' + xhr.statusText);
+                    }
+                }
+            };
+            if (confirm('确定要从购物车中删除该商品吗？')) {
+                xhr.send();
+            }
+
+        }
+
+
+        document.getElementById('select-all').addEventListener('change', function () {
+            var checkboxes = document.querySelectorAll('input[name="selected_items"]');
+            checkboxes.forEach(function (checkbox) {
+                checkbox.checked = document.getElementById('select-all').checked;
+            });
+            calculateTotalPrice();
+        });
+
+        document.querySelectorAll('input[name="selected_items"]').forEach(function (checkbox) {
+            checkbox.addEventListener('change', calculateTotalPrice);
+        });
+
+        // 页面加载完成后计算总价
+        window.onload = calculateTotalPrice;
+
+
+        function submitOrder() {
+            var selectedItems = [];
+            var checkboxes = document.querySelectorAll('input[name="selected_items"]:checked');
+            checkboxes.forEach(function (checkbox) {
+                selectedItems.push({
+                    'goodsid': checkbox.value,
+                    'count': document.getElementById('quantity_' + checkbox.value).value
+                });
+            });
+            if (selectedItems.length === 0) {
+                alert('请选择要购买的商品！');
+                return;
+            }
+            var url = '/toOrder/?cartitems=' + encodeURIComponent(JSON.stringify(selectedItems));
+            window.location.href = url;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // 获取所有的订单行
+            var orderRows = document.querySelectorAll('.order_lists');
+
+            // 为每一行添加点击事件监听器
+            orderRows.forEach(function (row) {
+                row.addEventListener('click', function (event) {
+                    // 防止点击到表单按钮时触发跳转
+                    if (event.target.tagName !== 'BUTTON') {
+                        // 获取数据-url属性，并跳转到该URL
+                        var url = this.getAttribute('data-url');
+                        if (url) {
+                            window.location.href = url;
+                        }
+                    }
+                });
+            });
+        });
+
+    </script>
+{% endblock %}

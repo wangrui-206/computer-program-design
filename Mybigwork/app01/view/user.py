@@ -1,18 +1,18 @@
 import re
 import time
-from threading import active_count
-
 from django import forms
 from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
-
+from django.views.decorators.http import require_http_methods
 from app01.utils.delete_image import upload_to_cos, deletefromcloud
 from app01.utils.encrypt import md5
-
-from app01.models import User
-
+from app01.models import User, Address
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse, HttpResponseRedirect
+from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 
 class UserForm(ModelForm):
     class Meta:
@@ -21,6 +21,7 @@ class UserForm(ModelForm):
         widgets = {
             'password': forms.PasswordInput(),
         }
+
 
 from django.core.serializers import serialize
 
@@ -37,16 +38,10 @@ def user_list(request):
 
 class UserAddForm(ModelForm):
     verify_pwd = forms.CharField(widget=forms.PasswordInput, label="确认密码")
-    code = forms.CharField(
-        label="验证码",
-        widget=forms.TextInput(attrs={'placeholder': '请输入图片验证码', 'class': 'form-control'}),
-        required=True,
-        error_messages={'required': '验证码不能为空'}
-    )
 
     class Meta:
         model = User
-        fields = ['account_number', 'name', 'password', "verify_pwd",'image','code']
+        fields = ['account_number', 'name', 'password', "verify_pwd",'image']
         widgets = {
             'password': forms.PasswordInput(attrs={'class': 'form-control'}),
         }
@@ -251,12 +246,7 @@ def user_register(request):
         form = UserAddForm(request.POST, request.FILES)
 
         if form.is_valid():
-            # 验证码校验
-            input_code = form.cleaned_data.pop('code')
-            code = request.session.get('image_code', "")
-            if input_code.upper() != code.upper():
-                form.add_error("code", "验证码错误")
-                return render(request, 'user/user_register.html', {'form': form})
+            print(form.cleaned_data)
             # 保存表单数据到实例，但不提交到数据库
             new_date = form.save(commit=False)
             # 检查是否有文件上传
@@ -294,60 +284,31 @@ def user_home(request,account_number):
     return render(request, 'user/user_home.html', contend)
 
 
+class AddressView(View):
+    def get(self,request):
+        # 获取当前登录用户对象
+        user = request.user
+        addrList = user.address_set.all()
+        return render(request,'user/address.html',{'addrList':addrList})
 
+    def post(self,request):
+        #获取请求参数
+        params =  request.POST.dict()
+        params.pop('csrfmiddlewaretoken')
+        #获取当前登录用户对象
+        user = request.user
+        Address.objects.create(userinfo=user,isdefault=(lambda count:True if count==0 else False)(user.address_set.count()),**params)
+        return HttpResponseRedirect('/user/address/')
 
-class UserResetModelForm(UserAddForm):
-    class Meta:
-        model=User
-        fields=['password','verify_pwd','code']
-        widgets = {
-            'password': forms.PasswordInput(attrs={'class': 'form-control'}),
-        }
-
-    def clean_password(self):
-        old_password=self.instance.password
-        new_password=md5(self.cleaned_data.get('password'))
-        if_same=User.objects.filter(account_number=self.instance.account_number,password=new_password)
-        if if_same:
-            raise ValidationError("新旧密码不能相同!")
-        else:
-            return new_password
-
-
-
-def user_reset(request,account_number):
-    data = User.objects.filter(account_number=account_number).first()
-    if not data:
-        # 如果没有找到对应的用户，可以返回一个错误信息或者重定向
-        return HttpResponse("无该用户！")
-    if request.method == 'GET':
-        data=User.objects.filter(account_number=account_number).first()
-        form = UserResetModelForm()
-        contend={
-            'form':form,
-            'account_number':account_number,
-        }
-        return render(request, 'user/user_reset.html', contend)
-    else:
-        form = UserResetModelForm(request.POST, request.FILES)
-        # print(form)
-        if form.is_valid():
-            # 验证码校验
-            input_code = form.cleaned_data.pop('code')
-            code = request.session.get('image_code', "")
-            if input_code.upper() != code.upper():
-                form.add_error("code", "验证码错误")
-                return render(request, 'user/user_reset.html', {'form': form})
-            if_exist=User.objects.filter(account_number=account_number,password=form.cleaned_data['password']).first()
-            if if_exist:
-                form.add_error("password","新旧密码不能相同！")
-                return render(request, 'user/user_reset.html', {'form': form})
-            User.objects.filter(account_number=account_number).update(password=form.cleaned_data['password'])
-            return redirect('/user/login/')
-        else:
-            form=UserResetModelForm(request.POST, request.FILES)
-            contend = {
-                'form': form,
-                'account_number': account_number,
-            }
-            return render(request, 'user/user_reset.html', contend)
+@require_http_methods(["DELETE"])
+def delete_address(request, address_id):
+    try:
+        # 获取地址对象
+        address = Address.objects.get(id=address_id)
+    except Address.DoesNotExist:
+        # 如果地址不存在，返回404
+        return JsonResponse({'message': 'Address not found'}, status=404)
+    # 删除地址
+    address.delete()
+    # 返回成功响应
+    return JsonResponse({'message': 'Address deleted successfully'}, status=204)

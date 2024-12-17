@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>服装推荐</title>
+    <link rel="stylesheet" href="{% static 'plugins/bootstrap-3.4.1-dist/css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/carts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/detail.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mygxin.css' %}">
+    <link rel="stylesheet" href="{% static 'css/proList.css' %}">
+    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/assets/css/admin.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/assets/css/amazeui.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/assets/css/personal.css' %}" type="text/css">
+    <link rel="stylesheet" href="{% static 'css/assets/css/addstyle.css' %}" type="text/css">
+
+
+    {% block css %}
+    {% endblock %}
+
+    <style>
+        body {
+            /* 添加背景图片 */
+            background-image: None;
+        }
+
+        .navbar {
+            border-radius: 0;
+            background-color: rgba(255, 255, 255, 0.8); /* 白色背景，80% 透明度 */
+            border: none; /* 移除边框 */
+        }
+
+        .navbar-inverse .navbar-nav > .active > a,
+        .navbar-inverse .navbar-nav > .active > a:hover,
+        .navbar-inverse .navbar-nav > .active > a:focus {
+            background-color: rgba(0, 0, 0, 0.3); /* 激活状态下的背景色，30% 透明度 */
+        }
+
+        .overlay {
+            position: fixed; /* 使用固定定位 */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.6); /* 白色背景，70% 透明度 */
+            z-index: -1; /* 确保它位于内容下方 */
+        }
+
+
+        .circle-image {
+            border-radius: 50%; /* 使图片变为圆形的关键CSS属性 */
+            overflow: hidden; /* 防止图片边缘被裁剪 */
+            width: 40px; /* 设置图片宽度 */
+            height: 40px; /* 设置图片高度 */
+            margin-top: 5px;
+        }
+
+        .circle-image img {
+            width: 100%; /* 确保图片填满容器 */
+            height: auto; /* 高度自适应 */
+        }
+
+
+        body.no-background-image {
+            background-image: none !important;
+        }
+
+
+        a {
+            text-decoration: none; /* 移除下划线 */
+        }
+
+        a:hover {
+            text-decoration: none; /* 鼠标悬停时也不显示下划线 */
+        }
+
+        .circle-image {
+            border-radius: 50%; /* 使图片变为圆形的关键CSS属性 */
+            overflow: hidden; /* 防止图片边缘被裁剪 */
+            width: 50px; /* 设置图片宽度 */
+            height: 50px; /* 设置图片高度 */
+            margin-top: 5px;
+        }
+
+        .circle-image img {
+            width: 100%; /* 确保图片填满容器 */
+            height: auto; /* 高度自适应 */
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+
+            background-color: #ff4d4d;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+
+        .btn:hover {
+            background-color: #b80404;
+        }
+
+        /* 查看商品链接和评论按钮样式 */
+        .view-product-link, .comment-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .view-product-link {
+            color: #f65a5a;
+            text-decoration: none;
+            transition: color 0.3s ease; /* 平滑的颜色过渡效果 */
+        }
+
+        .view-product-link:hover {
+            color: #0056b3; /* 鼠标悬停时的颜色 */
+        }
+
+            /* 评论按钮样式 */
+        .comment-link {
+            display: inline-block;
+            padding: 8px 15px;
+            margin-top: 10px;
+            background-color: #ff9076;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+
+        .comment-link:hover {
+            background-color: #e46f50;
+        }
+
+
+    </style>
+</head>
+<body>
+<div class="overlay"></div>
+<nav class="navbar navbar-default">
+    <div class="container">
+        <!-- Brand and toggle get grouped for better mobile display -->
+        <div class="navbar-header">
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
+                    data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
+            <a class="navbar-brand" href="/home/page/">服装推荐管理系统</a>
+        </div>
+
+
+        <!-- Collect the nav links, forms, and other content for toggling -->
+        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+            <ul class="nav navbar-nav">
+                <li class="active"><a href="/home/products/">商品推荐 <span class="sr-only">(current)</span></a></li>
+                <li class="active"><a href="/home/cart/">购物车 <span class="sr-only">(current)</span></a></li>
+                <li class="active"><a href="/admin/list/">加入我们<span class="sr-only">(current)</span></a></li>
+            </ul>
+
+            <ul class="nav navbar-nav navbar-right">
+
+                {% if request.session.info.account_number %}
+                    {#                    <li><a href="#">你好</a></li>#}
+                    <li class="circle-image active">
+                        <img src="{{ MEDIA_URL }}{{ request.user.image }}.jpg" alt="圆形图片">
+                    </li>
+                    <li class="dropdown">
+                        <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true"
+                           aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="/user/{{ request.session.info.account_number }}/home/">主页</a></li>
+                            <li><a href="/user/{{ request.session.info.account_number }}/update">编辑</a></li>
+                            <li><a href="#">Another action</a></li>
+                            <li><a href="#">Something else here</a></li>
+                            <li role="separator" class="divider"></li>
+                            <li><a href="/logout/">注销</a></li>
+                        </ul>
+                    </li>
+
+
+                {% else %}
+                    <li class="active"><a href="/user/login/">登录 <span class="sr-only">(current)</span></a></li>
+                    <li class="active"><a href="/user/register/">注册 <span class="sr-only">(current)</span></a></li>
+
+                {% endif %}
+
+            </ul>
+        </div>
+
+
+    </div>
+</nav>
+
+<div>
+
+    <body class="no-background-image" style="background-image: none !important; background-color: #f5f5f5">
+
+    </body>
+    <div class="search">
+        <ul class="items">
+            <li class="item">
+                <a href="http://127.0.0.1:8000/?category=2#">
+                    <img src="{% static 'img/1_09.png' %}">
+                    <p>10:00开抢</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="http://127.0.0.1:8000/?category=2#">
+                    <img src="{% static 'img/1_11.png' %}">
+                    <p>买手砍价</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="http://127.0.0.1:8000/?category=2#">
+                    <img src="{% static 'img/1_13.png' %}">
+                    <p>验货质检</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="Bott">
+        <div class="wrapper clearfix" style="margin: 0 auto">
+            <div class="zuo fl" style="margin-left: 100px">
+                <h3>
+                    <a href="/user/{{ request.session.info.account_number }}/login" class="circle-image">
+                        <img src="{{ MEDIA_URL }}{{ request.user.image }}.jpg"></a>
+                    <p class="clearfix"><span class="fl">[{{ request.session.info.name }}]
+                    </span>
+                    </p>
+                </h3>
+                <div>
+                    <ul>
+                        <li><a href="/myOrder/">我的订单</a></li>
+                    </ul>
+                    <ul>
+                        <li><a href="/user/address/">地址管理</a></li>
+                    </ul>
+                    <ul>
+                        <li><a href="/home/page">回到首页</a></li>
+                    </ul>
+
+                </div>
+            </div>
+            <div class="you fl main-wrap">
+
+                <div class="user-address">
+                    <!--标题 -->
+                    <div class="am-cf am-padding">
+                        <div class="am-fl am-cf"><strong class="am-text-danger am-text-lg">我的订单</strong> / <small>Address&nbsp;list</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <ul class="am-avg-sm-1 am-avg-md-3 am-thumbnails">
+                        <ul>
+                            {% for item in order.orderitem_set.all %}
+                                <ul class="clearfix" goodsid="{{ item.getGoods.id }}" count="{{ item.count }}">
+                                    <h2></h2>
+                                    <li class="fl">
+                                        <img src="{{ MEDIA_URL }}{{ item.getGoods.image }}.jpg"
+                                             alt="{{ item.getGoods.type }}" width="87px" height="87px">
+                                    </li>
+                                    <li class="fl">
+                                        <p>{{ item.getGoods.introduce }}</p>
+                                        <p>数量：{{ item.count }}</p>
+                                    </li>
+                                    <li class="fr">￥{{ item.getTotalPrice }}</li>
+                                    <li class="fr">
+                                        <!-- 商品链接 -->
+                                        <a href="{% url 'product_detail' item.getGoods.id %}" class="view-product-link">查看商品</a>
+                                    </li>
+                                    <li class="fr">
+                                        <!-- 评论按钮 -->
+                                        <a href="{% url 'comment' %}?product_id={{ item.getGoods.id }}"
+                                           class="comment-link">评论</a>
+                                    </li>
+                                </ul>
+                            {% empty %}
+                                <li>订单中没有商品。</li>
+                            {% endfor %}
+                        </ul>
+
+
+                        <h2></h2>
+                        <h2>订单信息</h2>
+                        <p>总金额：￥{{ total_price }}</p>
+                        <p>订单号：{{ order.order_num }}</p>
+                        <p>支付方式：{{ order.payway }}</p>
+                        <p>订单状态：{{ order.status }}</p>
+
+                        <h2></h2>
+                        <h2>收货信息</h2>
+                        <p>收货人：{{ order.address.aname }}</p>
+                        <p>联系电话：{{ order.address.aphone }}</p>
+                        <p>收货地址：{{ order.address.addr }}</p>
+
+                        <h2></h2>
+                        <div>
+                            <a href="{% url 'myOrder' %}" class="btn btn-primary">返回我的订单</a>
+                        </div>
+
+                    </ul>
+                </div>
+
+
+                <script type="text/javascript">
+
+
+                </script>
+
+                <div class="clear"></div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->
+<script src="{% static 'plugins/bootstrap-3.4.1-dist/js/bootstrap.js' %}"></script>
+
+{% block js %}
+
+    <script>
+        $('.logout').click(function () {
+            $.get('/user/logout/', function (result) {
+                var flag = result.flag;
+                if (flag) {
+                    location.href = '/user/login/';
+                }
+            });
+
+        });
+
+    </script>
+
+
+
+{% endblock %}
+
+</body>
+</html>

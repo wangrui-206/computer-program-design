@@ -11,7 +11,7 @@ from app01.models import Product
 class ProductModelForm(ModelForm):
     class Meta:
         model = Product
-        fields = ['type', 'price', 'sale_volume','introduce','inventory','image']
+        fields = ['type', 'price', 'sale_volume', 'introduce', 'inventory', 'image']
 
     def __init__(self, *args, **kwargs):
         super(ProductModelForm, self).__init__(*args, **kwargs)
@@ -19,7 +19,8 @@ class ProductModelForm(ModelForm):
 
 from app01.view.admin import LoginForm
 from app01.models import Admin
-from app01.utils.pagination import  Pagination
+from app01.utils.pagination import Pagination
+
 
 def product_list(request):
     if request.method == "GET":
@@ -29,7 +30,7 @@ def product_list(request):
         if search_data:
             data_list["introduce__contains"] = search_data
         queryset = Product.objects.filter(**data_list)
-        page_object = Pagination(request, queryset,page_size=10)
+        page_object = Pagination(request, queryset, page_size=10)
         page_queryset = page_object.page_queryset
 
         page_string = page_object.html()
@@ -41,7 +42,7 @@ def product_list(request):
             # "form": form,
         }
 
-        return render(request, 'product/product_list.html',contend)
+        return render(request, 'product/product_list.html', contend)
 
     else:
         obj = LoginForm(request.POST)
@@ -52,20 +53,24 @@ def product_list(request):
             if namefilter:
                 request.session['info'] = {
                     'account_number': namefilter.account_number,
-                } # 更新cookie
+                }  # 更新cookie
                 return redirect('/product/list')
+
 
 class ProductUpdateModelForm(ModelForm):
     class Meta:
         model = Product
-        fields = ['type', 'price', 'sale_volume', 'introduce','inventory' ,'image']
+        fields = ['type', 'price', 'sale_volume', 'introduce', 'inventory', 'image']
 
     def __init__(self, *args, **kwargs):
         super(ProductUpdateModelForm, self).__init__(*args, **kwargs)
         for name, field in self.fields.items():
             field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
 
-from app01.utils.delete_image import deletefromcloud,upload_to_cos
+
+from app01.utils.delete_image import deletefromcloud, upload_to_cos
+
+
 def product_update(request, product_id):
     new_date = Product.objects.filter(id=product_id).first()
     if request.method == 'GET':
@@ -74,7 +79,7 @@ def product_update(request, product_id):
 
     if request.method == 'POST':
         form = ProductUpdateModelForm(request.POST, request.FILES, instance=new_date)
-        if_image=0
+        if_image = 0
         if 'image' in request.FILES:
             image_file = request.FILES['image']
             if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif']:
@@ -82,21 +87,22 @@ def product_update(request, product_id):
                 default_image_path = 'default'
                 if image_path != default_image_path:
                     deletefromcloud(image_path)
-                response, new_image_name = upload_to_cos(image_file,image_path)
+                response, new_image_name = upload_to_cos(image_file, image_path)
                 if response['ETag']:
                     new_date.image = new_image_name  # 更新 new_date 实例的 image 字段
-                    if_image=1
+                    if_image = 1
                     new_date.save()  # 确保更改被保存到数据库
 
         if form.is_valid():
             # 保存表单，包括更新后的 image 字段
             form.save()
             return redirect('/product/list')
-        elif if_image==0:
+        elif if_image == 0:
             # 如果表单无效，重新渲染表单，并包含错误信息
             return render(request, 'product/product_update.html', {'form': form})
         else:
             return redirect('/product/list')
+
 
 def product_delete(request, product_id):
     new_date = Product.objects.filter(id=product_id).first()
@@ -109,10 +115,12 @@ def product_delete(request, product_id):
 
 
 import time
+
+
 def product_add(request):
     if request.method == 'GET':
         form = ProductUpdateModelForm()
-        return render(request, 'product/product_add.html', {'form':form})
+        return render(request, 'product/product_add.html', {'form': form})
     else:
         form = ProductUpdateModelForm(request.POST, request.FILES)
         if form.is_valid():
@@ -139,19 +147,22 @@ def product_add(request):
             return render(request, 'product/product_add.html', {'form': form})
 
 
-
 def product_purchase(request):
     return render(request, 'product/product_purchase.html')
 
 
 from app01.utils.product_recommendation import recommend_products
+
+
 def product_recommend(request):
-    id=4
-    products=recommend_products(request,id=id)
+    id = 4
+    products = recommend_products(request, id=id)
     return HttpResponse(products)
 
 
 from app01.utils.comment_cloud import generate_wordcloud
+
+
 def product_comments_wordcloud(request, product_id):
     image_base64 = generate_wordcloud(product_id)
     return render(request, 'product/product_comment_cloud.html', {'wordcloud_image': image_base64})
