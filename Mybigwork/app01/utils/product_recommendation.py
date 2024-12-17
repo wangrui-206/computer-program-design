@@ -40,3 +40,7 @@ def recommend_products(request, id,number=3):
     # 返回推荐商品ID
     return JsonResponse({'recommended_products': recommended_product_ids})
 
+
+
+
+

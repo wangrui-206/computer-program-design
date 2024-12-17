@@ -1,5 +1,10 @@
 from django.db import models
 from flask import Flask
+from django.core.validators import MinValueValidator
+import math
+from django.db import models
+from django.contrib.auth.models import User
+from django.utils import timezone
 
 
 class Product(models.Model):
@@ -17,6 +22,9 @@ class Product(models.Model):
     introduce=models.CharField(verbose_name='文字介绍',max_length=64,default='')
     image=models.ImageField(verbose_name='图片',upload_to='images/',default='default')
     inventory=models.IntegerField(verbose_name='库存',default=0)
+
+    def get_by_id(product_id):
+        return Product.objects.get(id=product_id)
 
 
 class Admin(models.Model):
@@ -43,3 +51,82 @@ class User(models.Model):
             self.nickname = self.account_number  # 默认昵称为手机号
         super(User, self).save(*args, **kwargs)  # 调用父类的save方法
 
+    @property
+    def is_authenticated(self):
+        return True
+
+class CartItem(models.Model):
+    goodsid = models.ForeignKey(Product, on_delete=models.CASCADE)
+    count = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    isdelete = models.BooleanField(default=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    def getGoods(self):
+        try:
+            return self.goodsid
+        except Product.DoesNotExist:
+            return None
+
+    def getTotalPrice(self):
+        if self.goodsid:
+            return math.ceil(self.count * self.goodsid.price)
+        return 0
+
+
+class Comment(models.Model):
+    RATING_CHOICES = (
+        (1, '1 星'),
+        (2, '2 星'),
+        (3, '3 星'),
+        (4, '4 星'),
+        (5, '5 星'),
+    )
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    content = models.TextField()
+    rating = models.IntegerField(choices=RATING_CHOICES, verbose_name='评分',default=5)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f'Comment by {self.user.name} on {self.product} ({self.rating} stars)'
+
+class CommentImage(models.Model):
+    comment = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='images/comment_images/')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'Image for comment {self.comment.id}'
+
+class Address(models.Model):
+    aname = models.CharField(max_length=30)
+    aphone = models.CharField(max_length=11)
+    addr = models.CharField(max_length=100)
+    isdefault = models.BooleanField(default=False)
+    userinfo = models.ForeignKey(User,on_delete=models.CASCADE)
+
+class Order(models.Model):
+    out_trade_num = models.UUIDField()
+    order_num = models.CharField(max_length=50)
+    trade_no = models.CharField(max_length=120,default='')
+    status = models.CharField(max_length=20,default=u'待支付')
+    payway = models.CharField(max_length=20,default='alipay')
+    address = models.ForeignKey(Address,on_delete=models.CASCADE)
+    user = models.ForeignKey(User,on_delete=models.CASCADE)
+
+
+class OrderItem(models.Model):
+    goodsid = models.ForeignKey(Product, on_delete=models.CASCADE)
+    count = models.PositiveIntegerField()
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+
+    def getGoods(self):
+        try:
+            return self.goodsid
+        except Product.DoesNotExist:
+            return None
+
+    def getTotalPrice(self):
+        if self.goodsid:
+            return math.ceil(self.count * self.goodsid.price)
+        return 0
