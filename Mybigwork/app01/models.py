@@ -26,6 +26,22 @@ class Product(models.Model):
     def get_by_id(product_id):
         return Product.objects.get(id=product_id)
 
+    def get_total_sales(self):
+        return Product.objects.aggregate(total_sales=models.Sum('sale_volume'))['total_sales'] or 0
+
+    @staticmethod
+    def get_type_sales(product_type):
+        # 计算同类型商品的总销量
+        return Product.objects.filter(type=product_type).aggregate(total=models.Sum('sale_volume'))['total'] or 0
+
+    def get_sales_percentage(self):
+        total_sales = self.get_total_sales()
+        type_sales = self.get_type_sales(self.type)
+        return {
+            'total_percentage': round((self.sale_volume / total_sales * 100), 2) if total_sales else 0,
+            'type_percentage': round((self.sale_volume / type_sales * 100), 2) if type_sales else 0
+        }
+
 
 class Admin(models.Model):
     name = models.CharField(max_length=64, default='', verbose_name="用户名")

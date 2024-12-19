@@ -50,7 +50,7 @@ urlpatterns = [
     path('product/add/', product.product_add),
     path('product/purchase/', product.product_purchase),
     path('product/recommend/', product.product_recommend),
-    path('product/<int:product_id>/commentcloud/', product.product_comments_wordcloud),
+    path('product/<int:product_id>/data_analysis/', product.product_data_analysis, name='product_data_analysis'),
 
     path('admin/list/', admin.admin_list),
     path('admin/add/', admin.admin_add),

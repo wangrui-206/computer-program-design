@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from app01.models import Address, Order, OrderItem, CartItem, Comment, CommentImage, Product
+from app01.models import *
 from django.contrib.auth.models import AnonymousUser
 from django.http import JsonResponse, HttpResponseRedirect
 from django.urls import reverse
@@ -81,9 +81,22 @@ def toPay(request):
             status='已支付'
         )
 
-        # 创建订单项对象
+        # 创建订单项对象，并调整商品库存和销量
         for ci in cartitems:
+            # 获取商品对象
+            product = get_object_or_404(Product, id=ci.goodsid.id)
+
+            # 检查库存是否足够
+            if product.inventory < ci.count:
+                return JsonResponse({'success': False, 'message': '商品库存不足'})
+
+            # 创建订单项
             OrderItem.objects.create(order=orderObj, goodsid=ci.goodsid, count=ci.count)
+
+            # 调整商品库存和销量
+            product.inventory -= ci.count
+            product.sale_volume += ci.count
+            product.save()
 
         # 清空购物车
         cartitems.delete()
@@ -134,6 +147,7 @@ class CommentModelForm(ModelForm):
         model = Comment
         exclude = ["user", "product", "created_at"]
 
+
 def add_comment(request, product_id):
     product = get_object_or_404(Product, pk=product_id)
     if request.method == 'POST':
@@ -162,7 +176,7 @@ def add_comment(request, product_id):
             # 处理上传的图片列表
             images = request.FILES.getlist('images')
             for image_file in images:
-                print("Entering the for loop with image:", image_file.name) # 检查是否进入for循环
+                print("Entering the for loop with image:", image_file.name)  # 检查是否进入for循环
                 # 检查文件类型
                 if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif', 'image/jpg', 'image/webp']:
                     image_path = 'comment_images/new_comment_' + str(time.time()) + '_' + image_file.name

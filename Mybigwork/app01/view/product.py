@@ -161,8 +161,46 @@ def product_recommend(request):
 
 
 from app01.utils.comment_cloud import generate_wordcloud
+from django.shortcuts import render
+from app01.utils.pie_chart import generate_type_pie_chart, generate_total_pie_chart, get_sales_ranking_percentage,generate_sales_bar_chart
+import json
 
 
-def product_comments_wordcloud(request, product_id):
+def product_data_analysis(request, product_id):
+    # 获取商品评论词云图
     image_base64 = generate_wordcloud(product_id)
-    return render(request, 'product/product_comment_cloud.html', {'wordcloud_image': image_base64})
+    wordcloud_context = {'wordcloud_image': image_base64} if image_base64 else {'no_comments': True}
+
+    # 获取商品销量图表和统计数据
+    product = Product.get_by_id(product_id)
+    sales_percentage = product.get_sales_percentage()
+    ranking_percentage = get_sales_ranking_percentage(product)
+    type_pie_chart = generate_type_pie_chart(product)
+    total_pie_chart = generate_total_pie_chart(product)
+    # sales_bar_chart = generate_sales_bar_chart(product)
+
+    # 获取推荐商品列表的ID
+    recommended_products_response = recommend_products(request, product.id)
+
+    # 由于 recommend_products 返回 JsonResponse，直接访问 .content 获取 JSON 字符串
+    recommended_products_json = recommended_products_response.content
+    recommended_products_data = json.loads(recommended_products_json)
+    recommended_products_id = recommended_products_data.get('recommended_products', [])
+
+    # 根据ID列表获取推荐商品对象列表
+    recommended_products = Product.objects.filter(id__in=recommended_products_id)
+
+    sales_context = {
+        'product': product,
+        'sales_percentage': sales_percentage,
+        'ranking_percentage': ranking_percentage,
+        'type_pie_chart': type_pie_chart,
+        'total_pie_chart': total_pie_chart,
+        # 'sales_bar_chart': sales_bar_chart,
+        'recommended_products': recommended_products
+    }
+
+    # 合并上下文
+    context = {**wordcloud_context, **sales_context}
+
+    return render(request, 'product/product_data_analysis.html', context)

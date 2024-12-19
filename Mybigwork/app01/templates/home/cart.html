@@ -141,8 +141,8 @@
                     </thead>
                     <tbody>
                     {% for item in cart_items %}
-                        <tr class="order_lists" goodsid="{{ item.goodsid }}"
-                            data-url="{% url 'product_detail' item.goodsid.id %}">
+                        <tr class="order_lists" goodsid="{{ item.goodsid.id }}"
+                            count="{{ item.count }}">
                             <td><input type="checkbox" name="selected_items" value="{{ item.goodsid.id }}"
                                        class="circle-checkbox"/></td>
                             <td><img src="{{ MEDIA_URL }}{{ item.goodsid.image }}.jpg" alt="{{ item.goodsid.type }}"
@@ -150,14 +150,14 @@
                             <td>{{ item.goodsid.introduce }}</td>
                             <td>{{ item.goodsid.price }}</td>
                             <td>
-                                {#                                <div class="num">#}
-                                {#                                    <div class="jian" onclick="changeCount({{ item.goodsid.id }}, -1)">-</div>#}
-                                {#                                    <input type="number" class="quantity" id="quantity_{{ item.goodsid.id }}"#}
-                                {#                                           value="{{ item.count }}"#}
-                                {#                                           min="1" step="1" oninput="validateCount({{ item.goodsid.id }})">#}
-                                {#                                    <div class="jia" onclick="changeCount({{ item.goodsid.id }}, 1)">+</div>#}
-                                {#                                </div>#}
-                                {{ item.count }}
+                                <div class="num">
+{#                                    <div class="jian" onclick="changeCount({{ item.goodsid.id }}, -1)">-</div>#}
+                                    <input type="number" class="quantity" id="quantity_{{ item.goodsid.id }}"
+                                           value="{{ item.count }}"
+                                           min="1" step="1" oninput="validateCount({{ item.goodsid.id }})">
+{#                                    <div class="jia" onclick="changeCount({{ item.goodsid.id }}, 1)">+</div>#}
+                                </div>
+                                {#                                {{ item.count }}#}
                             </td>
                             <td>{{ item.getTotalPrice }}</td>
                             <td>
@@ -330,8 +330,45 @@
         // 页面加载完成后计算总价
         window.onload = calculateTotalPrice;
 
+        {##}
+        {#function submitOrder() {#}
+        {#    var selectedItems = [];#}
+        {#    var checkboxes = document.querySelectorAll('input[name="selected_items"]:checked');#}
+        {#    checkboxes.forEach(function (checkbox) {#}
+        {#        selectedItems.push({#}
+        {#            'goodsid': checkbox.value,#}
+        {#            'count': document.getElementById('quantity_' + checkbox.value).value#}
+        {#        });#}
+        {#    });#}
+        {#    if (selectedItems.length === 0) {#}
+        {#        alert('请选择要购买的商品！');#}
+        {#        return;#}
+        {#    }#}
+        {#    var url = '/toOrder/?cartitems=' + encodeURIComponent(JSON.stringify(selectedItems));#}
+        {#    window.location.href = url;}#}
 
-        function submitOrder() {
+        {#        #}
+        {#        document.addEventListener('DOMContentLoaded', function () {#}
+        {#            // 获取所有的订单行#}
+        {#            var orderRows = document.querySelectorAll('.order_lists');#}
+        {##}
+        {#            // 为每一行添加点击事件监听器#}
+        {#            orderRows.forEach(function (row) {#}
+        {#                row.addEventListener('click', function (event) {#}
+        {#                    // 防止点击到表单按钮时触发跳转#}
+        {#                    if (event.target.tagName !== 'BUTTON') {#}
+        {#                        // 获取数据-url属性，并跳转到该URL#}
+        {#                        var url = this.getAttribute('data-url');#}
+        {#                        if (url) {#}
+        {#                            window.location.href = url;#}
+        {#                        }#}
+        {#                    }#}
+        {#                });#}
+        {#            });});#}
+
+
+        $('#jiesuan').click(function () {
+
             var selectedItems = [];
             var checkboxes = document.querySelectorAll('input[name="selected_items"]:checked');
             checkboxes.forEach(function (checkbox) {
@@ -346,25 +383,6 @@
             }
             var url = '/toOrder/?cartitems=' + encodeURIComponent(JSON.stringify(selectedItems));
             window.location.href = url;
-        }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            // 获取所有的订单行
-            var orderRows = document.querySelectorAll('.order_lists');
-
-            // 为每一行添加点击事件监听器
-            orderRows.forEach(function (row) {
-                row.addEventListener('click', function (event) {
-                    // 防止点击到表单按钮时触发跳转
-                    if (event.target.tagName !== 'BUTTON') {
-                        // 获取数据-url属性，并跳转到该URL
-                        var url = this.getAttribute('data-url');
-                        if (url) {
-                            window.location.href = url;
-                        }
-                    }
-                });
-            });
         });
 
     </script>
