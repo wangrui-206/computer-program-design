@@ -13,7 +13,80 @@ from django.views.decorators.csrf import csrf_exempt
 from app01.utils.delete_image import upload_to_cos
 import time
 
+# 假设有一个支付页面的视图
+def payment_page(request, product_id):
+    # 从URL查询参数中获取数量
+    quantity = int(request.GET.get('quantity', 1))  # 确保quantity是整数
+    # 获取当前用户
+    user = request.user
+    # 获取用户的默认地址
+    try:
+        addr = user.address_set.get(isdefault=True)
+    except Address.DoesNotExist:
+        # 处理 Address.DoesNotExist 异常
+        addr = None
+    product = Product.objects.get(id=product_id)
+    total_price = product.price * quantity
+    context = {'product': product, 'quantity': quantity, 'addr': addr, 'total_price': total_price}
+    return render(request, 'home/payment_page.html', context)
 
+@csrf_exempt
+def Pay(request):
+    if request.method == 'POST':
+        # 获取请求参数
+        aid = request.POST.get('address', -1)
+        payway = request.POST.get('payway', '')
+        items = request.POST.get('items', '{}')
+
+        # 参数校验
+        if aid == -1 or not payway or not items:
+            return JsonResponse({'success': False, 'message': '参数错误'})
+
+        try:
+            aid = int(aid)
+            addrObj = get_object_or_404(Address, id=aid)
+        except ValueError:
+            return JsonResponse({'success': False, 'message': '地址参数错误'})
+
+        try:
+            items = json.loads(items)
+        except json.JSONDecodeError:
+            return JsonResponse({'success': False, 'message': '商品参数错误'})
+
+        # 创建订单对象
+        orderObj = Order.objects.create(
+            out_trade_num=uuid.uuid4().hex,
+            order_num=timezone.now().strftime('%Y%m%d%H%M%S'),
+            payway=payway,
+            address=addrObj,
+            user=request.user,
+            status='已支付'
+        )
+
+        # 创建订单项对象，并调整商品库存和销量
+        for item in items:
+            # 获取商品对象
+            product = get_object_or_404(Product, id=item['goodsid'])
+
+            # 检查库存是否足够
+            if product.inventory < int(item['count']):
+                return JsonResponse({'success': False, 'message': '商品库存不足'})
+
+            # 创建订单项
+            OrderItem.objects.create(order=orderObj, goodsid=product, count=item['count'])
+
+            # 调整商品库存和销量
+            product.inventory -= int(item['count'])
+            product.sale_volume += int(item['count'])
+            product.save()
+
+        return JsonResponse({'success': True, 'order_id': orderObj.id})
+    else:
+        return JsonResponse({'success': False, 'message': '请求方法错误'})
+
+
+
+# 从购物车页面支付
 def toOrder(request):
     # 获取请求参数中的 cartitems
     cartitems_str = request.GET.get('cartitems', '')
@@ -36,7 +109,7 @@ def toOrder(request):
     for item_data in cartitems:
         try:
             # 尝试获取 CartItem 对象
-            cartitem = CartItem.objects.get(user=user, goodsid_id=item_data['goodsid'], count=item_data['count'])
+            cartitem = CartItem.objects.get(user=user, goodsid=item_data['goodsid'], count=item_data['count'])
             cartitem_list.append(cartitem)
         except CartItem.DoesNotExist:
             # 处理 CartItem.DoesNotExist 异常
@@ -54,6 +127,7 @@ def toPay(request):
         # 获取请求参数
         aid = request.POST.get('address', -1)
         payway = request.POST.get('payway', '')
+        cartitems = request.POST.get('cartitems', '{}')
 
         # 参数校验
         if aid == -1 or not payway:
@@ -65,11 +139,10 @@ def toPay(request):
         except ValueError:
             return JsonResponse({'success': False, 'message': '地址参数错误'})
 
-        # 获取用户的购物车商品
-        cartitems = CartItem.objects.filter(user=request.user, isdelete=False)
-
-        if not cartitems.exists():
-            return JsonResponse({'success': False, 'message': '购物车为空'})
+        try:
+            cartitems = json.loads(cartitems)
+        except json.JSONDecodeError:
+            return JsonResponse({'success': False, 'message': '商品参数错误'})
 
         # 创建订单对象
         orderObj = Order.objects.create(
@@ -84,22 +157,23 @@ def toPay(request):
         # 创建订单项对象，并调整商品库存和销量
         for ci in cartitems:
             # 获取商品对象
-            product = get_object_or_404(Product, id=ci.goodsid.id)
+            product = get_object_or_404(Product, id=ci['goodsid'])
+            cartitem = get_object_or_404(CartItem, goodsid=product)
 
             # 检查库存是否足够
-            if product.inventory < ci.count:
+            if product.inventory < int(ci['count']):
                 return JsonResponse({'success': False, 'message': '商品库存不足'})
 
             # 创建订单项
-            OrderItem.objects.create(order=orderObj, goodsid=ci.goodsid, count=ci.count)
+            OrderItem.objects.create(order=orderObj, goodsid=product, count=ci['count'])
 
             # 调整商品库存和销量
-            product.inventory -= ci.count
-            product.sale_volume += ci.count
+            product.inventory -= int(ci['count'])
+            product.sale_volume += int(ci['count'])
             product.save()
 
-        # 清空购物车
-        cartitems.delete()
+            # 清空购物车
+            cartitem.delete()
 
         return JsonResponse({'success': True, 'order_id': orderObj.id})
     else:
@@ -196,9 +270,9 @@ def add_comment(request, product_id):
                         return JsonResponse({'status': 'error', 'message': 'Image upload failed'}, status=500)
 
             try:
-                my_order_url = reverse('myOrder')
+                product_detail_url = reverse('product_detail', kwargs={'pk': product_id})
                 return JsonResponse(
-                    {'status': 'success', 'message': 'Comment added successfully', 'redirect_url': my_order_url})
+                    {'status': 'success', 'message': 'Comment added successfully', 'redirect_url': product_detail_url})
             except Exception as e:
                 # 如果保存失败，返回错误信息
                 return JsonResponse({'status': 'error', 'message': str(e)}, status=500)

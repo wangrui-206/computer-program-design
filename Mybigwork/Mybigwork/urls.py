@@ -44,6 +44,9 @@ urlpatterns = [
     path('comment/', order.comment, name='comment'),
     path('add_comment/<int:product_id>/', order.add_comment, name='add_comment'),
 
+    path('home/payment_page/<int:product_id>/', order.payment_page, name='payment_page'),
+    path('Pay/', order.Pay),
+
     path('product/list/', product.product_list),
     path('product/<int:product_id>/update', product.product_update),
     path('product/<int:product_id>/delete', product.product_delete),

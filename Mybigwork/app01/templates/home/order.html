@@ -63,7 +63,7 @@
 
                     {% for cartitem in cartitem_list %}
 
-                        <ul class="clearfix" goodsid="{{ cartitem.goodsid }}" count="{{ cartitem.count }}">
+                        <ul class="clearfix" goodsid="{{ cartitem.goodsid.id }}" count="{{ cartitem.count }}">
                             <li class="fl">
                                 <img src="{{ MEDIA_URL }}{{ cartitem.getGoods.image }}.jpg"
                                      alt="{{ item.getGoods.type }}" width="87px" height="87px">

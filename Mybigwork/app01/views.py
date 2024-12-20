@@ -105,13 +105,14 @@ def add_to_cart(request, product_id):
     if isinstance(request.user, AnonymousUser):
         return HttpResponseRedirect(reverse('user_login'))
     product = get_object_or_404(Product, id=product_id)
+    quantity = int(request.POST.get('count', 1))
     user = request.user
     try:
         cart_item = CartItem.objects.get(goodsid=product, user=user, isdelete=False)
-        cart_item.count += 1
+        cart_item.count += quantity
         cart_item.save()
     except CartItem.DoesNotExist:
-        cart_item = CartItem.objects.create(goodsid=product, count=1, user=user)
+        cart_item = CartItem.objects.create(goodsid=product, count=quantity, user=user)
     return JsonResponse({'status': 'success', 'count': cart_item.count})
 
 
