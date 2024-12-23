@@ -109,7 +109,7 @@ def toOrder(request):
     for item_data in cartitems:
         try:
             # 尝试获取 CartItem 对象
-            cartitem = CartItem.objects.get(user=user, goodsid=item_data['goodsid'], count=item_data['count'])
+            cartitem = CartItem.objects.get(user=user, goodsid=item_data['goodsid'])
             cartitem_list.append(cartitem)
         except CartItem.DoesNotExist:
             # 处理 CartItem.DoesNotExist 异常

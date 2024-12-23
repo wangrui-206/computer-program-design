@@ -333,7 +333,7 @@
             transition: all 0.3s ease;
             background-color: #3dcaae;
         }
-        
+
         .btn-beautified:hover {
             background-color: #048c72;
             transform: translateY(-2px);
@@ -474,15 +474,6 @@
 
 {% block js %}
     <script>
-        {#function changeCount(delta) {#}
-        {#    var input = document.getElementById('quantity');#}
-        {#    var currentValue = parseInt(input.value);#}
-        {#    var newValue = currentValue + delta;#}
-        {#    if (newValue >= input.min && newValue <= input.max) {#}
-        {#        input.value = newValue;#}
-        {#    }}#}
-        {##}
-
         function validateCount() {
             var input = document.getElementById('quantity');
             if (input.value < input.min) {

@@ -105,22 +105,59 @@
         .pagination .page-jump button:hover {
             background-color: #048c72;
         }
+
+        .form-control {
+            font-size: 16px; /* 增加字体大小 */
+            border: 1px solid #3dcaae; /* 设置边框样式 */
+            border-radius: 4px 0 0 4px; /* 设置边框圆角 */
+        }
+
+        .btn-default {
+            font-size: 16px;
+            border: none; /* 移除按钮边框 */
+            border-radius: 0 4px 4px 0; /* 设置按钮边框圆角 */
+            background-color: #3fbfba; /* 设置按钮背景颜色 */
+            color: white; /* 设置按钮文字颜色 */
+        }
+
+        .btn-default:hover {
+            background-color: #027e74; /* 鼠标悬停时按钮背景颜色 */
+        }
     </style>
 {% endblock %}
 
 {% block content %}
     <div class="container">
+        <div class="container" style="width: 800px">
+            <form action="" method="get">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="搜索商品" value="{{ search_data }}"
+                           name="q">
+                    <span class="input-group-btn">
+                        <button class="btn btn-default" type="submit">
+                            <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+                        </button>
+                    </span>
+                </div>
+            </form>
+        </div>
         <div class="row">
             <div class="col-md-12">
                 <!-- 筛选 -->
                 <div class="btn-group" role="group" aria-label="筛选">
                     <span class="btn btn-secondary disabled">筛选</span>
-                    <a href="{% url 'home_products' %}?type=all" class="btn btn-secondary">全部</a>
-                    <a href="{% url 'home_products' %}?type=1" class="btn btn-secondary">外套</a>
-                    <a href="{% url 'home_products' %}?type=2" class="btn btn-secondary">裙装</a>
-                    <a href="{% url 'home_products' %}?type=3" class="btn btn-secondary">上衣</a>
-                    <a href="{% url 'home_products' %}?type=4" class="btn btn-secondary">其它</a>
-                    <a href="{% url 'home_products' %}?type=5" class="btn btn-secondary">裤装</a>
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type=all"
+                       class="btn btn-secondary">全部</a>
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type=1"
+                       class="btn btn-secondary">外套</a>
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type=2"
+                       class="btn btn-secondary">裙装</a>
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type=3"
+                       class="btn btn-secondary">上衣</a>
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type=4"
+                       class="btn btn-secondary">其它</a>
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type=5"
+                       class="btn btn-secondary">裤装</a>
                 </div>
             </div>
         </div>
@@ -130,13 +167,13 @@
                 <!-- 排序 -->
                 <div class="btn-group" role="group" aria-label="排序">
                     <span class="btn btn-secondary disabled">排序</span>
-                    <a href="{% url 'home_products' %}?type={{ product_type|default_if_none:'all' }}&sort=price_asc"
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type={{ product_type|default_if_none:'all' }}&sort=price_asc"
                        class="btn btn-secondary">价格升序</a>
-                    <a href="{% url 'home_products' %}?type={{ product_type|default_if_none:'all' }}&sort=price_desc"
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type={{ product_type|default_if_none:'all' }}&sort=price_desc"
                        class="btn btn-secondary">价格降序</a>
-                    <a href="{% url 'home_products' %}?type={{ product_type|default_if_none:'all' }}&sort=sale_asc"
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type={{ product_type|default_if_none:'all' }}&sort=sale_asc"
                        class="btn btn-secondary">销量升序</a>
-                    <a href="{% url 'home_products' %}?type={{ product_type|default_if_none:'all' }}&sort=sale_desc"
+                    <a href="{% url 'home_products' %}?q={{ search_data|default_if_none:'' }}&type={{ product_type|default_if_none:'all' }}&sort=sale_desc"
                        class="btn btn-secondary">销量降序</a>
                 </div>
             </div>
@@ -166,12 +203,12 @@
             {% if not forloop.counter|divisibleby:4 %}
                 </div>
             {% endif %}
-        <!-- 分页 -->
-        <div class="container">
-            <ul class="pagination">
-                {{ pagination_html|safe }}
-            </ul>
-        </div>
+    </div>
+    <!-- 分页 -->
+    <div class="container">
+        <ul class="pagination">
+            {{ pagination_html|safe }}
+        </ul>
     </div>
 
 

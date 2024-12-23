@@ -13,14 +13,50 @@ from django.contrib.auth.models import AnonymousUser
 from django.views import View
 import jsonpickle
 from app01.utils.product_recommendation import recommend_products
+from app01.utils.recommended_products import user_based_collaborative_filtering
+from app01.utils.apriori_recommend_products import *
 
 
 # 主页
 def home_page(request):
-    # Product.objects.create(type=5, price=35)
-    # return render(request,'home_page.html')
-    products = Product.objects.order_by('-id')[:8]  # 获取最后6个商品
-    return render(request, 'home/home_page.html', {'products': products})
+    products = Product.objects.order_by('-id')[:8]
+    # # 获取当前登录用户的ID，这里假设request.user.id是当前登录用户的ID
+    # if request.user.is_authenticated:
+    #     target_user_id = request.user.pk
+    # else:
+    #     # 对于未登录用户，可以返回空列表或默认推荐
+    #     target_user_id = None
+    #
+    # # 如果有登录用户，获取推荐商品
+    # if target_user_id is not None:
+    #     # 基于用户评分的协同过滤推荐
+    #     recommended_products = user_based_collaborative_filtering(target_user_id=target_user_id)
+    # else:
+    #     recommended_products = Product.objects.order_by('-sale_volume')[:8]
+
+    if request.user.is_authenticated:
+        # 获取当前用户的购物车商品
+        user_cart_items = CartItem.objects.filter(user=request.user, isdelete=False)
+        # 准备事务数据
+        transactions = prepare_transactions()
+        # 挖掘频繁项集
+        rules = find_frequent_itemsets(transactions)
+        # 筛选规则
+        filtered_rules = filter_rules(rules)
+        # 生成推荐商品ID列表
+        recommended_ids = recommend_items(user_cart_items, filtered_rules)
+        print(recommended_ids)
+        if recommended_ids:
+            recommended_products = get_recommended_products(recommended_ids, request)[:8]
+        else:
+            # 如果没有推荐商品，则根据销量获取最畅销的商品
+            recommended_products = Product.objects.order_by('-sale_volume')[:8]
+
+    context = {
+        'products': products,
+        'recommended_products': recommended_products
+    }
+    return render(request, 'home/home_page.html', context)
 
 
 # 商品展示页
@@ -28,36 +64,42 @@ def home_products(request):
     # 获取筛选参数
     product_type_str = request.GET.get('type', None)
     sort = request.GET.get('sort', None)
+    search_data = request.GET.get('q', "")
+
+    # 初始化查询集
+    queryset = Product.objects.all()
+
+    # 根据搜索参数过滤查询集
+    if search_data:
+        queryset = queryset.filter(introduce__contains=search_data)
 
     # 尝试将product_type_str转换为整数，如果失败则保持为None
     product_type = int(product_type_str) if product_type_str and product_type_str.isdigit() else None
 
-    # 初始化查询集
-    products = Product.objects.all()
-
     # 根据筛选参数过滤查询集
     if product_type is not None:
-        products = products.filter(type=product_type)
+        queryset = queryset.filter(type=product_type)
 
     # 排序逻辑
     if sort:
         if sort == 'price_asc':
-            products = products.order_by('price')
+            queryset = queryset.order_by('price')
         elif sort == 'price_desc':
-            products = products.order_by('-price')
+            queryset = queryset.order_by('-price')
         elif sort == 'sale_asc':
-            products = products.order_by('sale_volume')
+            queryset = queryset.order_by('sale_volume')
         elif sort == 'sale_desc':
-            products = products.order_by('-sale_volume')
+            queryset = queryset.order_by('-sale_volume')
 
     # 分页
-    pagination = Pagination(request, queryset=products, page_size=20, page_param='page', plus=5)
+    pagination = Pagination(request, queryset=queryset, page_size=20, page_param='page', plus=5)
 
     # 渲染模板
     return render(request, 'home/home_products.html', {
         'page_obj': pagination.page_queryset,
         'pagination_html': pagination.html(),
         'product_type': product_type,
+        'search_data': search_data,
     })
 
 

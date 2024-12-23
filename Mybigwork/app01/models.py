@@ -22,6 +22,7 @@ class Product(models.Model):
     introduce = models.CharField(verbose_name='文字介绍', max_length=64, default='')
     image = models.ImageField(verbose_name='图片', upload_to='images/', default='default')
     inventory = models.IntegerField(verbose_name='库存', default=0)
+    is_delete = models.BooleanField(verbose_name="是否被删除", default=False)
 
     def get_by_id(product_id):
         return Product.objects.get(id=product_id)
@@ -151,3 +152,15 @@ class OrderItem(models.Model):
         if self.goodsid:
             return math.ceil(self.count * self.goodsid.price)
         return 0
+
+
+class Product_manage(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.PROTECT)
+    admin = models.ForeignKey(Admin, on_delete=models.PROTECT)
+    time = models.DateTimeField(default=timezone.now)
+    manage_choice = (
+        (0, '上架'),
+        (1, '下架'),
+        (2, '操作'),
+    )
+    manage = models.IntegerField(choices=manage_choice, default=0)
