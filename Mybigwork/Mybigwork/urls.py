@@ -54,6 +54,7 @@ urlpatterns = [
     path('product/purchase/', product.product_purchase),
     path('product/recommend/', product.product_recommend),
     path('product/<int:product_id>/data_analysis/', product.product_data_analysis, name='product_data_analysis'),
+    path('product/<int:account_number>/manage/', product.product_manage),
 
     path('admin/list/', admin.admin_list),
     path('admin/add/', admin.admin_add),
@@ -69,6 +70,7 @@ urlpatterns = [
     path('user/add/', user.user_add),
     path('user/<int:account_number>/delete/', user.user_delete),
     path('user/<int:account_number>/update/', user.user_update),
+    path('user/<int:account_number>/reset/', user.user_reset),
 
     path('user/<int:account_number>/suspension_or_unblock', user.user_suspension_or_unblock),
     path('user/login/', user.user_login, name='user_login'),
@@ -82,6 +84,7 @@ urlpatterns = [
 
     path('text/', image_code_create.text),
     path('logout/', views.logout),
+    path('product/text/', product.product_recoment_text),
 ]
 
 # 这个不能动，不然就不显示图片了

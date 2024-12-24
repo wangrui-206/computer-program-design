@@ -2,15 +2,15 @@
 
 {% block content %}
     <div class="container clearfix" style="margin-bottom: 20px">
-        <a href="/user/add/" style="text-decoration:None">
-            <div style="width: 125px;float: left" class="btn-success btn-lg">
-                添加用户
-            </div>
-        </a>
+{#        <a href="/user/add/" style="text-decoration:None">#}
+{#            <div style="width: 125px;float: left" class="btn-success btn-lg">#}
+{#                添加用户#}
+{#            </div>#}
+{#        </a>#}
         <div style="float: right;width: 300px">
             <form action="" method="get">
                 <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Search for..." value="{{ search_data }}"
+                    <input type="text" class="form-control" placeholder="请输入用户账号" value="{{ search_data }}"
                            name="q">
                     <span class="input-group-btn">
         <button class="btn btn-default" type="submit">
@@ -31,8 +31,9 @@
             <tr>
                 <th>账号</th>
                 <th>用户名</th>
-                <th>密码</th>
-                <th>操作</th>
+{#                <th>密码</th>#}
+                <th>头像</th>
+                {#                <th>操作</th>#}
                 <th>账号操作</th>
             </tr>
             </thead>
@@ -41,15 +42,17 @@
                 <tr id="user-{{ item.account_number }}">
                     <td>{{ item.account_number }}</td>
                     <td>{{ item.name }}</td>
-                    <td>******</td>
+{#                    <td>******</td>#}
+                    <td><img src="{{ MEDIA_URL }}{{ item.image }}.jpg" style="width: 100px; height: 100px;" alt=""></td>
+
+                    {#                    <td>#}
+                    {#                        <a href="/user/{{ item.account_number }}/update">#}
+                    {#                            <input type="submit" class="btn-primary" value="编辑"></a>#}
+                    {#                        <a href="/user/{{ item.account_number }}/delete">#}
+                    {#                            <input type="submit" class="btn-danger" value="删除"></a>#}
+                    {#                    </td>#}
                     <td>
-                        <a href="/user/{{ item.account_number }}/update">
-                            <input type="submit" class="btn-primary" value="编辑"></a>
-                        <a href="/user/{{ item.account_number }}/delete">
-                            <input type="submit" class="btn-danger" value="删除"></a>
-                    </td>
-                    <td>
-                        <a href="/user/{{ item.account_number }}/suspension_or_unblock"  style="text-decoration: none">
+                        <a href="/user/{{ item.account_number }}/suspension_or_unblock" style="text-decoration: none">
                             <input type="button" class="btn-danger" data-account="{{ item.account_number }}"
                                    style="display: none" value="封号">
                             <input type="button" class="btn-success" data-account="{{ item.account_number }}"

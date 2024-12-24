@@ -21,12 +21,11 @@ from app01.utils.apriori_recommend_products import *
 def home_page(request):
     products = Product.objects.order_by('-id')[:8]
     # 获取当前登录用户的ID，这里假设request.user.id是当前登录用户的ID
-    if request.user.is_authenticated:
+    user=request.user
+    if user is not None:
         target_user_id = request.user.pk
     else:
-        # 对于未登录用户，可以返回空列表或默认推荐
         target_user_id = None
-
     # 如果有登录用户，获取推荐商品
     if target_user_id is not None:
         user = request.user
@@ -48,6 +47,16 @@ def home_page(request):
         'products': products,
         'recommended_products': recommended_products
     }
+    info = request.session.get('info', {})
+    if info.get('is_staff') == 0:
+        account_number = request.session['info']['account_number']
+        user = User.objects.get(account_number=account_number)
+        contend = {
+            'products': products,
+            'recommended_products': recommended_products,
+            'status': user.status
+        }
+        print("status", user.status)
     return render(request, 'home/home_page.html', context)
 
 
@@ -59,7 +68,7 @@ def home_products(request):
     search_data = request.GET.get('q', "")
 
     # 初始化查询集
-    queryset = Product.objects.all()
+    queryset = Product.objects.filter(is_delete=False)
 
     # 根据搜索参数过滤查询集
     if search_data:
@@ -102,7 +111,7 @@ def product_detail(request, pk):
         # 获取或创建ProductClick记录
         product_click, created = ProductClick.objects.get_or_create(
             user=request.user,
-            product=product,
+            goodsid=product,
             defaults={'click_times': 0, 'time': timezone.now()}
         )
 
@@ -128,6 +137,7 @@ def product_detail(request, pk):
     return render(request, 'home/product_detail.html', {
         'product': product,
         'comments': comments,
+        'page_obj': pagination.page_queryset,
         'pagination_html': pagination.html(),
         'recommended_products': recommended_products
     })

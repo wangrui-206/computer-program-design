@@ -42,7 +42,7 @@ class Admin_login_auth(MiddlewareMixin):
             re.compile(r'^/admin/\d+/reset$')
         ]
         self.user_url_in=[
-            re.compile(r'^/user/\d+/reset$'),
+            re.compile(r'^/user/\d+/reset/$'),
         ]
 
         # self.admin_reset_url_in = re.compile(r'^/admin/(?P<account_number>\d+)/reset/$')
@@ -80,21 +80,28 @@ class Admin_login_auth(MiddlewareMixin):
 
         else:
             info_dict = request.session.get('info')
+            # 如果是管理员，就放行
             if info_dict==1:
                 return None
+            # 登录验证码，放行
             if request.path_info == "/image/code/":
                 return None
+            # 管理员登录，放行
             for item in self.admin_url_in:
                 if item.match(request.path_info):
                     return None
+            # 用户登录，放行
             for item in self.user_url_in:
                 if item.match(request.path_info):
                     return None
+            # 管理员的某些界面，只有管理员能进
             for item in self.admin_url_regexes:
                 if item.match(request.path_info):
                     return redirect('/admin/login/')
+            # 用户可以注册或者只看首页
             if request.path_info == "/home/page/" or request.path_info == "/user/register/" or request.path_info == "/user/login/" or request.path_info == "/image/code/":
                 return None
+
             info_dict = request.session.get('info')
             if info_dict:
                 return None
@@ -126,17 +133,12 @@ class AdminImageMiddleware(MiddlewareMixin):
             request.admin = None
             request.user = None
 
-# class UserImageMiddleware(MiddlewareMixin):
-#     def process_request(self, request):
-#         if 'info' in request.session:
-#             # 获取管理员账号信息
-#             account_number = request.session['info']['account_number']
-#             # 根据账号信息获取管理员对象
-#             try:
-#                 request.user = User.objects.get(account_number=account_number)
-#             except User.DoesNotExist:
-#                 # 如果没有找到对应的Admin对象，可以设置request.admin为None或者进行其他处理
-#                 request.user = None
-#         else:
-#             # 如果session中没有info键，可以设置request.admin为None或者进行其他处理
-#             request.user = None
+
+class UserPunish(MiddlewareMixin):
+    def process_request(self, request):
+        if 'info' in request.session and request.session['info'].get('is_staff') == 0:
+            account_number = request.session['info']['account_number']
+            user=User.objects.get(account_number=account_number)
+            # 如果用户被封禁，则只能看主页
+            if user.status==1 and request.path != '/home/page/' and request.path != '/logout/':
+                return redirect('/home/page/')

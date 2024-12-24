@@ -387,7 +387,7 @@
             <div class="page-header">
                 <h2>用户评论<small>comments</small></h2>
             </div>
-            {% for comment in comments %}
+            {% for comment in page_obj %}
                 <div class="comment">
                     <div class="header">
                         <div class="circle-image">
@@ -435,17 +435,17 @@
             {% empty %}
                 <p class="no-comments">目前还没有用户评论，快来发表你的看法吧！</p>
             {% endfor %}
-            <!-- 分页 -->
-            <div id="pagination-container" class="container">
-                <ul class="pagination">
-                    {{ pagination_html|safe }}
-                </ul>
-            </div>
-            <!-- 折叠/展开按钮 -->
-            <div class="toggle-comments-container">
-                <button id="toggle-comments" class="btn">展开全部评论</button>
-            </div>
         </div>
+        <!-- 分页 -->
+        <div id="pagination-container" class="container">
+            <ul class="pagination">
+                {{ pagination_html|safe }}
+            </ul>
+        </div>
+        <!-- 折叠/展开按钮 -->
+{#        <div class="toggle-comments-container">#}
+{#            <button id="toggle-comments" class="btn">展开全部评论</button>#}
+{#        </div>#}
 
 
         {# 商品推荐 #}
@@ -535,39 +535,38 @@
         });
 
 
-        document.addEventListener('DOMContentLoaded', function () {
-            var comments = document.querySelectorAll('.comment');
-            var toggleButton = document.getElementById('toggle-comments');
-            var paginationContainer = document.getElementById('pagination-container');
-            var isExpanded = false;
-
-            // 初始只显示前3个评论，并隐藏分页
-            for (var i = 3; i < comments.length; i++) {
-                comments[i].style.display = 'none';
-            }
-            paginationContainer.style.display = 'none';
-
-            toggleButton.addEventListener('click', function () {
-                isExpanded = !isExpanded; // 切换展开/折叠状态
-                comments.forEach(function (comment, index) {
-                    if (isExpanded || index < 3) {
-                        comment.style.display = ''; // 显示评论
-                    } else {
-                        comment.style.display = 'none'; // 隐藏评论
-                    }
-                });
-
-                // 根据状态显示或隐藏分页
-                if (isExpanded) {
-                    paginationContainer.style.display = '';
-                } else {
-                    paginationContainer.style.display = 'none';
-                }
-
-                // 更新按钮文本
-                this.textContent = isExpanded ? '折叠评论' : '展开全部评论';
-            });
-        });
+        {#document.addEventListener('DOMContentLoaded', function () {#}
+        {#    var comments = document.querySelectorAll('.comment');#}
+        {#    var toggleButton = document.getElementById('toggle-comments');#}
+        {#    var paginationContainer = document.getElementById('pagination-container');#}
+        {#    var isExpanded = false;#}
+        {##}
+        {#    // 初始只显示前3个评论，并隐藏分页#}
+        {#    for (var i = 3; i < comments.length; i++) {#}
+        {#        comments[i].style.display = 'none';#}
+        {#    }#}
+        {#    paginationContainer.style.display = 'none';#}
+        {##}
+        {#    toggleButton.addEventListener('click', function () {#}
+        {#        isExpanded = !isExpanded; // 切换展开/折叠状态#}
+        {#        comments.forEach(function (comment, index) {#}
+        {#            if (isExpanded || index < 3) {#}
+        {#                comment.style.display = ''; // 显示评论#}
+        {#            } else {#}
+        {#                comment.style.display = 'none'; // 隐藏评论#}
+        {#            }#}
+        {#        });#}
+        {##}
+        {#        // 根据状态显示或隐藏分页#}
+        {#        if (isExpanded) {#}
+        {#            paginationContainer.style.display = '';#}
+        {#        } else {#}
+        {#            paginationContainer.style.display = 'none';#}
+        {#        }#}
+        {##}
+        {#        // 更新按钮文本#}
+        {#        this.textContent = isExpanded ? '折叠评论' : '展开全部评论';#}
+        {#    });});#}
 
         // 定义一个函数来获取数量输入框的值
         function getQuantity() {

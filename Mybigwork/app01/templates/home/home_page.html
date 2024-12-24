@@ -45,6 +45,19 @@
         .thumbnail:hover img {
             transform: scale(1.05); /* 鼠标悬停时图片放大 */
         }
+
+        .center-text-alert {
+            display: none;
+            width: 50%;
+            height: 30%;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #dfe0e1;
+            text-align: center;
+            margin-top: 20px
+        }
     </style>
 {% endblock %}
 
@@ -160,6 +173,35 @@
                 {% endif %}
         </div>
     </div>
+    <div id="banAlert" class="alert alert-danger alert-dismissible fade in " role="alert" style="display: none;
+        width: 50%;height: 30%;position: fixed;
+        top: 50%;left: 50%;transform: translate(-50%, -50%);
+        background-color: #d9d9d9;text-align: center;margin-top: 20px">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span>
+        </button>
+        <h1 style="margin: 20px;">您已被封号</h1>
+        <p style="margin: 20px;">由于您已被封号，现在只能浏览首页，请在封号解除后浏览其他页面。</p>
+        <p>
+            {#        <button type="button" class="btn btn-danger"></button>#}
+            <button style="margin: 20px;" type="button" class="btn-danger btn-sm" data-dismiss="alert"
+                    aria-label="Close">我知道了
+            </button>
+        </p>
+    </div>
 
-
+{% endblock %}
+{% block js %}
+    <script>
+        // 从服务器端传递过来的用户状态
+        var userStatus = {{ status|default:"0" }}; // 使用Django模板标签来传递status
+        // 当页面加载完毕后执行
+        document.addEventListener('DOMContentLoaded', function () {
+            // 检查用户状态是否为1（被封号）
+            if (userStatus === 1) {
+                // 显示封号提示
+                var banAlert = document.getElementById('banAlert');
+                banAlert.style.display = 'block';
+            }
+        });
+    </script>
 {% endblock %}

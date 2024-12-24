@@ -154,6 +154,22 @@ class OrderItem(models.Model):
         return 0
 
 
+class User_punish(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    admin = models.ForeignKey(Admin, on_delete=models.CASCADE)
+    time = models.DateTimeField(default=timezone.now)
+    formal_staus_choices = (
+        (0, '正常'),
+        (1, '封号')
+    )
+    formal_status = models.IntegerField(choices=formal_staus_choices, default=0)
+    new_status_choice = (
+        (0, '正常'),
+        (1, '封号')
+    )
+    new_status = models.IntegerField(choices=formal_staus_choices, default=1)
+
+
 class Product_manage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
     admin = models.ForeignKey(Admin, on_delete=models.PROTECT)

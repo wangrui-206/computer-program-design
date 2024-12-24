@@ -3,9 +3,9 @@ import os
 from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
-
+from django.shortcuts import render, redirect, get_object_or_404
 from Mybigwork import settings
-from app01.models import Product
+from app01.models import Product, Product_manage, Admin
 
 
 class ProductModelForm(ModelForm):
@@ -29,6 +29,7 @@ def product_list(request):
         search_data = request.GET.get('q', "")
         if search_data:
             data_list["introduce__contains"] = search_data
+        data_list["is_delete"] = False
         queryset = Product.objects.filter(**data_list)
         page_object = Pagination(request, queryset, page_size=10)
         page_queryset = page_object.page_queryset
@@ -92,6 +93,9 @@ def product_update(request, product_id):
                     new_date.image = new_image_name  # 更新 new_date 实例的 image 字段
                     if_image = 1
                     new_date.save()  # 确保更改被保存到数据库
+                    # 商品管理创建新的列表
+                    admin = get_object_or_404(Admin, account_number=request.session['info']['account_number'])
+                    Product_manage.objects.create(product=new_date, admin=admin, manage=2)
 
         if form.is_valid():
             # 保存表单，包括更新后的 image 字段
@@ -106,11 +110,14 @@ def product_update(request, product_id):
 
 def product_delete(request, product_id):
     new_date = Product.objects.filter(id=product_id).first()
-    image_path = new_date.image
-    default_image_path = 'default'
-    if image_path != default_image_path:
-        deletefromcloud(image_path)
-    Product.objects.filter(id=product_id).delete()
+    # 商品管理创建新的列表
+    admin = get_object_or_404(Admin, account_number=request.session['info']['account_number'])
+    Product_manage.objects.create(product=new_date, admin=admin, manage=1)
+    # image_path = new_date.image
+    # default_image_path = 'default'
+    # if image_path != default_image_path:
+    #     deletefromcloud(image_path)
+    Product.objects.filter(id=product_id).update(is_delete=True)
     return redirect('/product/list')
 
 
@@ -141,6 +148,10 @@ def product_add(request):
 
             # 如果没有文件上传，或者文件上传成功，保存表单数据
             form.save()
+            # 商品管理创建新的列表
+            admin = get_object_or_404(Admin, account_number=request.session['info']['account_number'])
+            product = Product.objects.latest('id')
+            Product_manage.objects.create(product=product, admin=admin, manage=0)
             return redirect('/product/list')
         else:
             print(form.errors)
@@ -162,7 +173,8 @@ def product_recommend(request):
 
 from app01.utils.comment_cloud import generate_wordcloud
 from django.shortcuts import render
-from app01.utils.pie_chart import generate_type_pie_chart, generate_total_pie_chart, get_sales_ranking_percentage,generate_sales_bar_chart
+from app01.utils.pie_chart import generate_type_pie_chart, generate_total_pie_chart, get_sales_ranking_percentage, \
+    generate_sales_bar_chart
 import json
 
 
@@ -204,3 +216,38 @@ def product_data_analysis(request, product_id):
     context = {**wordcloud_context, **sales_context}
 
     return render(request, 'product/product_data_analysis.html', context)
+
+
+from django.core.serializers import serialize
+
+
+def product_manage(request, account_number):
+    data_list = {}
+    search_data = request.GET.get('q', "")
+    if search_data:
+        data_list["product__id__contains"] = search_data
+    admin = get_object_or_404(Admin, account_number=account_number)
+    data_list["admin"] = admin
+    queryset = Product_manage.objects.filter(**data_list).order_by('-time')
+    page_object = Pagination(request, queryset, page_size=10)
+    page_queryset = page_object.page_queryset
+    page_string = page_object.html()
+    # 将 queryset 序列化为 JSON 格式
+    product_json = serialize('json', queryset, fields=('user', 'new_status'))
+    # form = LoginForm()
+    contend = {
+        "queryset": page_queryset,
+        "page_string": page_string,
+        "users_json": product_json,
+        "search_data": search_data,
+        # "form": form,
+    }
+    return render(request, 'admin/product_manage.html', contend)
+
+
+def product_recoment_text(request):
+    """
+    测试一下基于评论的推荐算法
+    """
+    product_id = 5
+    return HttpResponse(recommend_products(request, product_id, number=5))

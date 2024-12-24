@@ -56,6 +56,7 @@
                 <th>文字介绍</th>
                 <th>库存</th>
                 <th>操作</th>
+                <th>商品管理</th>
             </tr>
             </thead>
             <tbody>
@@ -79,8 +80,12 @@
                         <a href="/product/{{ item.id }}/update">
                             <input type="submit" class="btn-primary" value="编辑"></a>
                         {#                    <a href="/user/delete/?user_id={{ item.id }}">#}
+                        {#                        <a href="/product/{{ item.id }}/delete">#}
+                        {#                            <input type="submit" class="btn-danger" value="删除"></a>#}
+                    </td>
+                    <td>
                         <a href="/product/{{ item.id }}/delete">
-                            <input type="submit" class="btn-danger" value="删除"></a>
+                            <input type="submit" class="btn-danger" value="下架"></a>
                     </td>
                 </tr>
             {% endfor %}

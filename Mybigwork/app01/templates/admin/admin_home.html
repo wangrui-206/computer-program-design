@@ -149,10 +149,11 @@
         <!-- Collect the nav links, forms, and other content for toggling -->
         <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
             <ul class="nav navbar-nav">
+                <li class="active"><a href="/home/page/">服装推荐 <span class="sr-only">(current)</span></a></li>
                 <li class="active"><a href="/product/list/">商品管理 <span class="sr-only">(current)</span></a></li>
                 <li class="active"><a href="/user/list/">用户管理 <span class="sr-only">(current)</span></a></li>
-                <li class="active"><a href="/admin/list/">管理员<span class="sr-only">(current)</span></a></li>
-                <li class="active"><a href="#">Link <span class="sr-only">(current)</span></a></li>
+{#                <li class="active"><a href="/admin/list/">管理员<span class="sr-only">(current)</span></a></li>#}
+{#                <li class="active"><a href="#">Link <span class="sr-only">(current)</span></a></li>#}
             </ul>
 
             <ul class="nav navbar-nav navbar-right">
@@ -168,8 +169,9 @@
                            aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
                         <ul class="dropdown-menu">
                             <li><a href="/admin/{{ request.session.info.account_number }}/home/">主页</a></li>
-                            <li><a href="#">Another action</a></li>
-                            <li><a href="#">Something else here</a></li>
+                            <li><a href="/admin/{{ request.session.info.account_number }}/user_punish/">管理记录</a></li>
+                            <li><a href="/admin/{{ request.session.info.account_number }}/update">编辑资料</a></li>
+                             <li><a href="/admin/{{ request.session.info.account_number }}/reset">重置密码</a></li>
                             <li role="separator" class="divider"></li>
                             <li><a href="/logout/">注销</a></li>
                         </ul>
@@ -254,17 +256,20 @@
                     <a href="/admin/{{ request.session.info.account_number }}/login" class="circle-image">
                         <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg"></a>
                     <p class="clearfix"><span class="fl">[{{ request.session.info.name }}]
-{#                    </span>#}
+                    </span>
 {#                                                <span class="fr logout">[退出登录]#}
-{#                                            </span>#}
+                                            </span>
                     </p>
                 </h3>
                 <div>
                     <ul>
-                        <li><a href="http://127.0.0.1:8000/user/usercenter/#">我的订单</a></li>
+                        <li><a href="{% url 'user_punish' account_number=request.session.info.account_number %}">管理记录</a></li>
                     </ul>
                     <ul>
-                        <li><a href="/user/address/">地址管理</a></li>
+                        <li><a href="/user/list/">用户管理</a></li>
+                    </ul>
+                    <ul>
+                        <li><a href="/product/list/">商品管理</a></li>
                     </ul>
                     <ul>
                         <li><a href="/home/page">回到首页</a></li>
@@ -282,21 +287,28 @@
                             <a href="/admin/{{ request.session.info.account_number }}/update">修改个人信息&gt;</a>
                         </p>
                     </div>
-                    <div class="fr">我的账号：{{ request.session.info.account_number }}</div>
+                    <div class="fr">
+                        <div>
+                            我的账号：{{ request.session.info.account_number }}
+                        </div>
+                        <div style="margin-top: 10px">
+                            <a href="/admin/{{ request.session.info.account_number }}/reset">点击修改密码</a>
+                        </div>
+                    </div>
                 </div>
                 <div class="bott">
                     <div class="clearfix">
-                        <a href="http://127.0.0.1:8000/user/usercenter/#" class="fl">
-                            <img class="circle-image" src="{% static 'img/gxin1.jpg' %}"></a>
-                        <p class="fl"><span>待支付的订单：<strong>0</strong></span>
-                            <a href="http://127.0.0.1:8000/user/usercenter/#">查看待支付订单&gt;</a>
+                        <a href="{% url 'user_punish' account_number=request.session.info.account_number %}" class="fl">
+                            <img class="circle-image" src="{{ MEDIA_URL }}images_users/default.jpg"></a>
+                        <p class="fl"><span>用户管理记录：<strong>0</strong></span>
+                            <a href="{% url 'user_punish' account_number=request.session.info.account_number %}">查看用户管理记录&gt;</a>
                         </p>
                     </div>
                     <div class="clearfix">
-                        <a href="http://127.0.0.1:8000/user/usercenter/#" class="fl">
+                        <a href="/product/{{ request.session.info.account_number }}/manage/" class="fl">
                             <img class="circle-image" src="{% static 'img/gxin2.jpg' %}"></a>
-                        <p class="fl"><span>待收货的订单：<strong>0</strong></span>
-                            <a href="http://127.0.0.1:8000/user/usercenter/#">查看待收货订单&gt;</a>
+                        <p class="fl"><span>商品管理记录：<strong>0</strong></span>
+                            <a href="/product/{{ request.session.info.account_number }}/manage/">查看商品管理记录&gt;</a>
                         </p>
                     </div>
                 </div>

@@ -46,7 +46,7 @@
         {% csrf_token %}
 
         {% for item in form %}
-            {% if item.name != 'image' %}
+            {% if item.name != 'image' and item.name != 'code' %}
                 <div class="form-group">
                     <label for="">{{ item.label }}</label>
                     {{ item }}
@@ -58,6 +58,10 @@
             {% if item.name == "image" %}
                 <!-- 图片预览 -->
                 {% if form.instance.image %}
+                    <div >
+                        <label for="">头像</label>
+                    </div>
+
                     <img src="{{ MEDIA_URL }}images_users/default.jpg" alt="Current Image"
                          style="max-width: 100px; max-height: 100px; cursor:pointer;"
                          id="picture">
@@ -65,13 +69,27 @@
                            name="image"/>
                 {% endif %}
             {% endif %}
+             {% if item.name == "code" %}
+                <div class="form-group">
+                    <label for="id_code">图片验证码</label>
+                    <div class="row">
+                        <div class="col-xs-7">
+                            {{ form.code }}
+                            {#                    <input type="text" class="form-control" placeholder="请输入图片验证码">#}
+                            <span style="color: red;">{{ form.code.errors.0 }}</span>
+                        </div>
+                        <div class="col-xs-5">
+                            <img src="/image/code/" id="image_code">
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
         {% endfor %}
+        <div style="float:left">
+            <a href="/admin/login/">已有账号？点击登录！</a>
+        </div>
         <input type="submit" value="提交" class="btn btn-primary">
     </form>
-    
-    
-    
-    
 </div>
 
 <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script> <!-- 使用与 Bootstrap 3.4.1 兼容的 jQuery 版本 -->

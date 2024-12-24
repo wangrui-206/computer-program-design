@@ -120,10 +120,11 @@
         <!-- Collect the nav links, forms, and other content for toggling -->
         <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
             <ul class="nav navbar-nav">
+                <li class="active"><a href="/home/page/">服装推荐 <span class="sr-only">(current)</span></a></li>
                 <li class="active"><a href="/product/list/">商品管理 <span class="sr-only">(current)</span></a></li>
                 <li class="active"><a href="/user/list/">用户管理 <span class="sr-only">(current)</span></a></li>
-                <li class="active"><a href="/admin/list/">管理员<span class="sr-only">(current)</span></a></li>
-                <li class="active"><a href="#">Link <span class="sr-only">(current)</span></a></li>
+{#                <li class="active"><a href="/admin/list/">管理员<span class="sr-only">(current)</span></a></li>#}
+{#                <li class="active"><a href="#">Link <span class="sr-only">(current)</span></a></li>#}
             </ul>
 
             <ul class="nav navbar-nav navbar-right">
@@ -139,8 +140,9 @@
                            aria-expanded="false">{{ request.session.info.name }}<span class="caret"></span></a>
                         <ul class="dropdown-menu">
                             <li><a href="/admin/{{ request.session.info.account_number }}/home/">主页</a></li>
-                            <li><a href="#">Another action</a></li>
-                            <li><a href="#">Something else here</a></li>
+                            <li><a href="/admin/{{ request.session.info.account_number }}/user_punish/">管理记录</a></li>
+                            <li><a href="/admin/{{ request.session.info.account_number }}/update">编辑资料</a></li>
+                             <li><a href="/admin/{{ request.session.info.account_number }}/reset">重置密码</a></li>
                             <li role="separator" class="divider"></li>
                             <li><a href="/logout/">注销</a></li>
                         </ul>

@@ -1,0 +1,123 @@
+{% extends 'layout.html' %}
+{% load static %} }}
+{% block title %}
+    商品管理历史
+{% endblock %}
+{% block content %}
+    <div class="container clearfix" style="margin-bottom: 20px">
+        <a href="/product/list/" style="text-decoration:None">
+            <div style="width: 120px;float: left" class="btn-success btn-lg">
+                管理商品
+            </div>
+        </a>
+        <div style="float: right;width: 300px">
+            <form action="" method="get">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="搜索商品" value="{{ search_data }}"
+                           name="q">
+                    <span class="input-group-btn">
+        <button class="btn btn-default" type="submit">
+            <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+        </button>
+      </span>
+                </div>
+            </form>
+        </div>
+
+
+    </div>
+    <div class="container panel panel-default" style="padding-left: 0;padding-right: 0">
+        <div class="panel-heading">管理历史</div>
+        <table class="table table-bordered">
+            <thead>
+            <tr>
+                <th>商品ID</th>
+                <th>商品图像</th>
+                <th>管理员</th>
+                <th>管理时间</th>
+                <th>操作</th>
+                {#                <th>管理后</th>#}
+                {#                <th>操作</th>#}
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in queryset %}
+                <tr>
+                    <td>{{ item.product.id }}</td>
+                    {% if item.product.image %}
+                        <td><img src="{{ MEDIA_URL }}{{ item.product.image }}.jpg" style="width: 100px; height: 100px;"
+                                 alt=""></td>
+                    {% else %}
+                        <td><img src="{{ MEDIA_URL }}default.jpg" style="width: 100px; height: 100px;" alt=""></td>
+                    {% endif %}
+
+                    <td>{{ item.admin.name }}</td>
+                    <td>{{ item.time }}</td>
+                    <td>{{ item.get_manage_display }}</td>
+                    {#                    <td>{{ item.get_new_status_display }}</td>#}
+                    {#                    <td>#}
+                    {#                        <a href="/product/{{ item.product.id }}/manage/"#}
+                    {#                           style="text-decoration: none">#}
+                    {#                            <input type="button" class="btn-danger" data-account="{{ item.user.account_number }}"#}
+                    {#                                   style="display: none" value="封号">#}
+                    {#                            <input type="button" class="btn-success" data-account="{{ item.user.account_number }}"#}
+                    {#                                   style="display: none" value="解封">#}
+                    {#                            <input type="button" class="btn-block" data-account="{{ item.user.account_number }}"#}
+                    {#                                   value="已操作">#}
+                    {#                        </a>#}
+                    {#                    </td>#}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <div class="clearfix container">
+        <ul class="pagination" style="float: left">
+            {{ page_string }}
+
+        </ul>
+    </div>
+
+
+{% endblock %}
+
+
+{% block js %}
+
+    <script>
+        var usersData = JSON.parse('{{ users_json|safe }}');
+        usersData.forEach(function (item) {
+            if (item && item.fields && item.fields.new_status !== undefined && item.fields.user) {
+                var status = item.fields.new_status; // 获取 new_status
+                var accountNumber = item.fields.user; // 获取用户账号
+
+                // 寻找对应账号的按钮
+                var buttonSeal = document.querySelector('input[data-account="' + accountNumber + '"].btn-danger'); // 封号按钮
+                var buttonUnseal = document.querySelector('input[data-account="' + accountNumber + '"].btn-success'); // 解封按钮
+                var buttonNo = document.querySelector('input[data-account="' + accountNumber + '"].btn-block'); // 解封按钮
+
+                if (buttonSeal && buttonUnseal) {
+                    // 根据 new_status 的值来显示或隐藏按钮
+                    if (status === 0) {
+                        buttonSeal.style.display = 'inline'; // 显示封号按钮
+                        buttonUnseal.style.display = 'none'; // 隐藏解封按钮
+                        buttonNo.style.display = 'none'; // 隐藏解封按钮
+                    } else if (status === 1) {
+                        buttonSeal.style.display = 'none'; // 隐藏封号按钮
+                        buttonUnseal.style.display = 'inline'; // 显示解封按钮
+                        buttonNo.style.display = 'none'; // 显示解封按钮
+                    }
+                } else {
+                    console.error('Button element not found for account number:', accountNumber);
+                }
+            } else {
+                console.error('Invalid item structure:', item);
+            }
+        });
+    </script>
+
+
+
+{% endblock %}

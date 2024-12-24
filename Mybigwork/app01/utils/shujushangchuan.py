@@ -83,7 +83,7 @@ from app01.utils.pachong_comment import my_pachong
 if __name__ == '__main__':
 
     # 读取Excel文件
-    df = pd.read_excel(r"E:\专业课程设计评论爬取的id搜寻.xlsx",dtype={'jd_id': str,"id":str})
+    df = pd.read_excel(r"E:\Desktop\上衣(1).xlsx",dtype={'jd_id': str,"id":str})
 
     # 遍历DataFrame的每一行
     for index, row in df.iterrows():

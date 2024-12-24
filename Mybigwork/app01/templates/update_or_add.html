@@ -135,12 +135,35 @@
             {% if item.name == "image" %}
                 <!-- 图片预览 -->
                 {% if form.instance.image %}
-                    <img src="{{ MEDIA_URL }}images_users/default.jpg" alt="Current Image"
-                         style="max-width: 100px; max-height: 100px; cursor:pointer;"
-                         id="picture">
+                    <div><label for="">头像</label></div>
+                     
+                     {% if request.user.image %}
+                        <img src="{{ MEDIA_URL }}{{ request.user.image }}.jpg" alt="Current Image"
+                        
+                    {% elif request.admin.image %}
+                        <img src="{{ MEDIA_URL }}{{ request.admin.image }}.jpg" alt="Current Image"
+                    {% endif %}
+                             
+                    style="max-width: 100px; max-height: 100px; cursor:pointer;"
+                    id="picture">
                     <input class="file-upload" type="file" placeholder="重选图片" accept="image/*" value="选择头像"
                            name="image"/>
                 {% endif %}
+            {% endif %}
+             {% if item.name == "code" %}
+                <div class="form-group">
+                    <label for="id_code">图片验证码</label>
+                    <div class="row">
+                        <div class="col-xs-7">
+                            {{ form.code }}
+                            {#                    <input type="text" class="form-control" placeholder="请输入图片验证码">#}
+                            <span style="color: red;">{{ form.code.errors.0 }}</span>
+                        </div>
+                        <div class="col-xs-5">
+                            <img src="/image/code/" id="image_code">
+                        </div>
+                    </div>
+                </div>
             {% endif %}
         {% endfor %}
         <input type="submit" value="提交" class="btn btn-primary">
