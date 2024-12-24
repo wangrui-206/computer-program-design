@@ -164,3 +164,11 @@ class Product_manage(models.Model):
         (2, '操作'),
     )
     manage = models.IntegerField(choices=manage_choice, default=0)
+
+
+class ProductClick(models.Model):
+    """商品点击记录表"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="用户")
+    goodsid = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name="商品")
+    click_times = models.IntegerField(verbose_name="点击次数", default=0)
+    time = models.DateTimeField(verbose_name="点击时间", auto_now_add=True)
