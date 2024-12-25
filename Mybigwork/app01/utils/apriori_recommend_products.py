@@ -1,10 +1,9 @@
 from django.db import models
 from apyori import apriori
 from itertools import groupby
-from django.http import HttpRequest
+from django.http import HttpRequest, JsonResponse
 from app01.models import *
 from django.db.models import Count
-
 
 # 数据准备
 def prepare_transactions(user):
@@ -13,32 +12,27 @@ def prepare_transactions(user):
     """
     transactions = []
     # 获取用户点击记录，并创建事务数据
-    user_clicks = ProductClick.objects.filter(user=user).values('goodsid').annotate(clicks=Count('goodsid')).order_by(
-        '-clicks')
+    user_clicks = ProductClick.objects.filter(user=user).values('goodsid').annotate(clicks=Count('goodsid')).order_by('-clicks')
     for click in user_clicks:
         transactions.append([click['goodsid']])
     # 获取用户购物车中的商品，并创建事务数据
     cart_items = CartItem.objects.filter(user=user).values_list('goodsid', flat=True)
     transactions.append(list(cart_items))
     # 获取用户订单中的商品，并创建事务数据
-    order_items = OrderItem.objects.filter(order__user=user).values('goodsid').annotate(
-        count=Count('goodsid')).order_by('-count')
+    order_items = OrderItem.objects.filter(order__user=user).values('goodsid').annotate(count=Count('goodsid')).order_by('-count')
     for order_item in order_items:
         transactions.append([order_item['goodsid']])
     return transactions
 
-
 # 频繁项集挖掘
 def find_frequent_itemsets(transactions, min_support=0.01, min_confidence=0.5, min_lift=1.2, min_length=2):
     try:
-        results = list(apriori(transactions, min_support=min_support, min_confidence=min_confidence, min_lift=min_lift,
-                               min_length=min_length))
+        results = list(apriori(transactions, min_support=min_support, min_confidence=min_confidence, min_lift=min_lift, min_length=min_length))
         return results
     except Exception as e:
         # 异常处理，例如打印错误日志或返回空结果
         print(f"Error during Apriori algorithm execution: {e}")
         return []
-
 
 # 规则筛选
 def filter_rules(results, min_confidence=0.7):
@@ -49,7 +43,6 @@ def filter_rules(results, min_confidence=0.7):
             if confidence > min_confidence:
                 filtered_rules.append(rule)
     return filtered_rules
-
 
 # 推荐生成函数
 def recommend_items(items, rules):
@@ -75,14 +68,12 @@ def recommend_items(items, rules):
 
     return recommended
 
-
 # 获取推荐商品
 def get_recommended_products(recommendation_ids, request):
     recommended_products = Product.objects.filter(id__in=recommendation_ids)
     return recommended_products
 
-
-def updated_recommendation(user, request):
+def updated_recommendation(request,user):
     # 获取当前用户的商品点击记录
     user_clicks = ProductClick.objects.filter(user=user).values_list('goodsid', flat=True)
     # 获取当前用户的购物车商品
@@ -107,5 +98,6 @@ def updated_recommendation(user, request):
     # 合并推荐结果，并去重
     all_recommendations = list(set(click_recommendations + cart_recommendations + order_recommendations))
     # 获取推荐商品对象
-    recommended_products = get_recommended_products(all_recommendations, request)
-    return recommended_products
+    # recommended_products = get_recommended_products(all_recommendations, request)
+    # 返回json格式的ID就行
+    return all_recommendations

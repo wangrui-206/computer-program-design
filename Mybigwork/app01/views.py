@@ -1,6 +1,7 @@
+from .utils.merge_recommend import combined_recommendations_byuser, combined_recommendations
 from .utils.pagination import Pagination
 from django.shortcuts import render, redirect, get_object_or_404
-from app01.models import CartItem, Comment, CommentImage, Product
+from app01.models import CartItem, Comment, CommentImage, Product, User
 import json
 from django.core.exceptions import ObjectDoesNotExist
 from django.views.decorators.csrf import csrf_exempt
@@ -13,37 +14,38 @@ from django.contrib.auth.models import AnonymousUser
 from django.views import View
 import jsonpickle
 from app01.utils.product_recommendation import recommend_products
-from app01.utils.recommended_products import user_based_collaborative_filtering
 from app01.utils.apriori_recommend_products import *
 
 
 # 主页
 def home_page(request):
-    products = Product.objects.order_by('-id')[:8]
+    # Product.objects.create(type=5, price=35)
+    # return render(request,'home_page.html')
+    products = Product.objects.order_by('id')[:8]
     # 获取当前登录用户的ID，这里假设request.user.id是当前登录用户的ID
-    user=request.user
+    user = request.user
     if user is not None:
         target_user_id = request.user.pk
     else:
         target_user_id = None
+
     # 如果有登录用户，获取推荐商品
     if target_user_id is not None:
         user = request.user
-        # 用户行为的关联规则推荐
-        recommended_ids = updated_recommendation(user, request)
+        # 调用 combined_recommendations_byuser 函数并获取 JsonResponse 对象
+        response = combined_recommendations_byuser(request, number=20)
+        # 从 JsonResponse 对象中获取 JSON 字符串
+        recommended_ids_json = response.content.decode('utf-8')
+        # 将 JSON 字符串解析为 Python 对象（通常是字典或列表）
+        recommended_ids = json.loads(recommended_ids_json)
         print(recommended_ids)
         if recommended_ids:
             recommended_products = get_recommended_products(recommended_ids, request)[:8]
         else:
-            # 如果没有推荐商品，则根据销量获取最畅销的商品
             recommended_products = Product.objects.order_by('-sale_volume')[:8]
-
-        # 基于用户评分的协同过滤推荐
-        # recommended_products = user_based_collaborative_filtering(target_user_id=target_user_id)
     else:
         recommended_products = Product.objects.order_by('-sale_volume')[:8]
-
-    context = {
+    contend = {
         'products': products,
         'recommended_products': recommended_products
     }
@@ -57,7 +59,7 @@ def home_page(request):
             'status': user.status
         }
         print("status", user.status)
-    return render(request, 'home/home_page.html', context)
+    return render(request, 'home/home_page.html', contend)
 
 
 # 商品展示页
@@ -68,6 +70,8 @@ def home_products(request):
     search_data = request.GET.get('q', "")
 
     # 初始化查询集
+    number = Product.objects.count()
+    # recommended_ids = combined_recommendations_byuser(request, number=number)
     queryset = Product.objects.filter(is_delete=False)
 
     # 根据搜索参数过滤查询集
@@ -124,12 +128,15 @@ def product_detail(request, pk):
     pagination = Pagination(request, queryset=comments, page_size=5, page_param='page', plus=5)
 
     # 获取推荐商品列表的ID
-    recommended_products_response = recommend_products(request, product.id)
+    recommended_products_response = combined_recommendations(request, product.id, number=8)
 
     # 由于 recommend_products 返回 JsonResponse，直接访问 .content 获取 JSON 字符串
     recommended_products_json = recommended_products_response.content
     recommended_products_data = json.loads(recommended_products_json)
-    recommended_products_id = recommended_products_data.get('recommended_products', [])
+    # recommended_products_id = recommended_products_data.get('recommended_products', [])
+    recommended_products_id = recommended_products_data
+    print('recommended_products_id', recommended_products_id)
+    # recommended_products_id = int(recommended_products_response.data)
 
     # 根据ID列表获取推荐商品对象列表
     recommended_products = Product.objects.filter(id__in=recommended_products_id)
