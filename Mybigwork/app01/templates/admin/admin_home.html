@@ -263,7 +263,7 @@
                 </h3>
                 <div>
                     <ul>
-                        <li><a href="{% url 'user_punish' account_number=request.session.info.account_number %}">管理记录</a></li>
+                        <li><a href="/admin/{{ request.session.info.account_number }}/user_punish/">管理记录</a></li>
                     </ul>
                     <ul>
                         <li><a href="/user/list/">用户管理</a></li>
@@ -298,10 +298,10 @@
                 </div>
                 <div class="bott">
                     <div class="clearfix">
-                        <a href="{% url 'user_punish' account_number=request.session.info.account_number %}" class="fl">
+                        <a href="/admin/{{ request.session.info.account_number }}/user_punish/" class="fl">
                             <img class="circle-image" src="{{ MEDIA_URL }}images_users/default.jpg"></a>
                         <p class="fl"><span>用户管理记录：<strong>0</strong></span>
-                            <a href="{% url 'user_punish' account_number=request.session.info.account_number %}">查看用户管理记录&gt;</a>
+                            <a href="/admin/{{ request.session.info.account_number }}/user_punish/">查看用户管理记录&gt;</a>
                         </p>
                     </div>
                     <div class="clearfix">

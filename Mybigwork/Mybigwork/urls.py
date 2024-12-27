@@ -65,6 +65,7 @@ urlpatterns = [
     # path('admin/logout/',admin.admin_logout),
     path('admin/register/', admin.admin_register),
     path('admin/<int:account_number>/home/', admin.admin_home),
+    path('admin/<int:account_number>/user_punish/', admin.user_punish, name='user_punish'),
 
     path('user/list/', user.user_list),
     path('user/add/', user.user_add),
@@ -76,6 +77,7 @@ urlpatterns = [
     path('user/login/', user.user_login, name='user_login'),
     path('user/register/', user.user_register),
     path('user/<int:account_number>/home/', user.user_home, name='user_home'),
+
     path('user/address/', user.AddressView.as_view()),
     path('delete-address/<int:address_id>/', user.delete_address, name='delete_address'),
     path('myOrder/', order.order_list, name='myOrder'),
