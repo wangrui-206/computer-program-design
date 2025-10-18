@@ -6,7 +6,7 @@ from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods
-from app01.utils.delete_image import upload_to_cos, deletefromcloud
+from app01.utils.delete_image import upload_to_cos, deletefromcloud, upload_to_local
 from app01.utils.encrypt import md5
 from app01.models import User, Address, Admin
 from django.shortcuts import render, redirect, get_object_or_404
@@ -156,10 +156,10 @@ def user_update(request,account_number):
                     if image_path != default_image_path:
                         deletefromcloud(image_path)
                     image_path = 'images_users/user' + str(time.time())
-                    response, new_image_name = upload_to_cos(image_file, image_path)
-                    if response['ETag']:
-                        # 将图片URL赋值给 new_date 实例的 image 字段
-                        new_date.image = new_image_name
+                    response, new_image_name = upload_to_local(image_file, image_path)
+                    # if response['ETag']:
+                    # 将图片URL赋值给 new_date 实例的 image 字段
+                    new_date.image = new_image_name
                         # print('new_image_name', new_image_name)
                         # new_date.save()  # 保存到数据库
             # 如果没有文件上传，或者文件上传成功，保存表单数据
@@ -287,14 +287,14 @@ def user_register(request):
                 # 检查文件类型
                 if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif', 'image/jpg', 'image/webp']:
                     image_path = 'images_users/admin' + str(time.time())
-                    response, new_image_name = upload_to_cos(image_file, image_path)
-                    if response['ETag']:
-                        # 将图片URL赋值给 new_date 实例的 image 字段
-                        new_date.image = new_image_name
-                        new_date.save()  # 保存到数据库
-                        print('new_image_name', new_image_name)
-                        print('image_path', image_path)
-                        print('new_date', new_date)
+                    response, new_image_name = upload_to_local(image_file, image_path)
+                    # if response['ETag']:
+                    # 将图片URL赋值给 new_date 实例的 image 字段
+                    new_date.image = new_image_name
+                    new_date.save()  # 保存到数据库
+                    print('new_image_name', new_image_name)
+                    print('image_path', image_path)
+                    print('new_date', new_date)
             # 如果没有文件上传，或者文件上传成功，保存表单数据
             form.save()
             request.session['info'] = {

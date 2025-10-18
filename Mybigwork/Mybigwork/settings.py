@@ -76,14 +76,28 @@ WSGI_APPLICATION = 'Mybigwork.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',
+#         'NAME': 'mydata',
+#         'USER': 'fan',
+#         'PASSWORD': '123456',
+#         'HOST': '154.8.227.102',
+#         'PORT': '3306',
+#     }
+# }
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'mydata',
-        'USER': 'fan',
-        'PASSWORD': '123456',
-        'HOST': '154.8.227.102',
+        'NAME': 'Mydata',  # 你的数据库名
+        'USER': 'root',    # 你的 MySQL 用户名
+        'PASSWORD': '206166',  # 你的 MySQL 密码
+        'HOST': 'localhost',  # 或者 '127.0.0.1'
         'PORT': '3306',
+        'OPTIONS': {
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        }
     }
 }
 
@@ -124,27 +138,28 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'app01/static/')
 ]
 
-# # 设置图片存储路径，用于存储传上来的图片
-# MEDIA_URL = '/media/'
-# MEDIA_ROOT=os.path.join(BASE_DIR,'media')
-DEFAULT_FILE_STORAGE = 'qcloud.cos.COSStorage'
+# 设置图片存储路径，用于存储传上来的图片
+MEDIA_URL = '/media/images/'
+MEDIA_ROOT=os.path.join(BASE_DIR,'media')
+# DEFAULT_FILE_STORAGE = 'qcloud.cos.COSStorage'
 
 
-COS_CONFIG = {
-    'secret_id': 'AKIDc8TtFUJ9mGwUxWOEuVxqgXegaInGGD23',  # 替换为您的SecretId
-    'secret_key': '0pV2Uq140nPs9E8qNlxqX0HLDtNlvufE',  # 替换为您的SecretKey
-    'region': 'ap-beijing',  # 替换为您的存储桶所在地域
-    'bucket': 'images-1332012864',  # 替换为您的存储桶名称
-    'folder': 'images/',  # 替换为您在存储桶中存放图片的文件夹
-}
+# COS_CONFIG = {
+#     'secret_id': 'AKIDc8TtFUJ9mGwUxWOEuVxqgXegaInGGD23',  # 替换为您的SecretId
+#     'secret_key': '0pV2Uq140nPs9E8qNlxqX0HLDtNlvufE',  # 替换为您的SecretKey
+#     'region': 'ap-beijing',  # 替换为您的存储桶所在地域
+#     'bucket': 'images-1332012864',  # 替换为您的存储桶名称
+#     'folder': 'images/',  # 替换为您在存储桶中存放图片的文件夹
+# }
 
 # 设置媒体文件存储路径
-MEDIA_URL = 'https://images-1332012864.cos.ap-beijing.myqcloud.com/images/'
+# MEDIA_URL = 'https://images-1332012864.cos.ap-beijing.myqcloud.com/images/'
+# MEDIA_URL='/media/'
 
 # 由于媒体文件现在存储在云上，MEDIA_ROOT不再指向本地路径
 # MEDIA_ROOT不再需要设置，或者设置为None
 # MEDIA_ROOT = None
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 # Default primary key field type

@@ -69,7 +69,7 @@ class ProductUpdateModelForm(ModelForm):
             field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
 
 
-from app01.utils.delete_image import deletefromcloud, upload_to_cos
+from app01.utils.delete_image import deletefromcloud, upload_to_cos, upload_to_local
 
 
 def product_update(request, product_id):
@@ -85,17 +85,18 @@ def product_update(request, product_id):
             image_file = request.FILES['image']
             if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif']:
                 image_path = new_date.image
+                # image_path = 'images_/' + str(time.time())
                 default_image_path = 'default'
                 if image_path != default_image_path:
                     deletefromcloud(image_path)
-                response, new_image_name = upload_to_cos(image_file, image_path)
-                if response['ETag']:
-                    new_date.image = new_image_name  # 更新 new_date 实例的 image 字段
-                    if_image = 1
-                    new_date.save()  # 确保更改被保存到数据库
-                    # 商品管理创建新的列表
-                    admin = get_object_or_404(Admin, account_number=request.session['info']['account_number'])
-                    Product_manage.objects.create(product=new_date, admin=admin, manage=2)
+                response, new_image_name = upload_to_local(image_file, image_path)
+                # if response['ETag']:
+                new_date.image = new_image_name  # 更新 new_date 实例的 image 字段
+                if_image = 1
+                new_date.save()  # 确保更改被保存到数据库
+                # 商品管理创建新的列表
+                admin = get_object_or_404(Admin, account_number=request.session['info']['account_number'])
+                Product_manage.objects.create(product=new_date, admin=admin, manage=2)
 
         if form.is_valid():
             # 保存表单，包括更新后的 image 字段
@@ -140,11 +141,11 @@ def product_add(request):
                 # 检查文件类型
                 if image_file.content_type in ['image/png', 'image/jpeg', 'image/gif']:
                     image_path = 'new_product' + str(time.time())
-                    response, new_image_name = upload_to_cos(image_file, image_path)
-                    if response['ETag']:
-                        # 将图片URL赋值给 new_date 实例的 image 字段
-                        new_date.image = new_image_name
-                        new_date.save()  # 保存到数据库
+                    response, new_image_name = upload_to_local(image_file, image_path)
+                    # if response['ETag']:
+                    # 将图片URL赋值给 new_date 实例的 image 字段
+                    new_date.image = new_image_name
+                    new_date.save()  # 保存到数据库
 
             # 如果没有文件上传，或者文件上传成功，保存表单数据
             form.save()
@@ -179,6 +180,7 @@ import json
 from app01.utils.merge_recommend import combined_recommendations_byuser, combined_recommendations
 
 def product_data_analysis(request, product_id):
+    # return
     # 获取商品评论词云图
     image_base64 = generate_wordcloud(product_id)
     wordcloud_context = {'wordcloud_image': image_base64} if image_base64 else {'no_comments': True}

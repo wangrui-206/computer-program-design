@@ -161,7 +161,7 @@ def my_pachong(jd_id):
                 break
             write_data(all_content,file_path)
             # 随机等待3-7秒，防止反爬机制
-            time.sleep(random.uniform(3, 7))
+            # time.sleep(random.uniform(3, 7))
         print(f'评论内容已爬取完成，保存在 {file_path} 中！')
 
 
