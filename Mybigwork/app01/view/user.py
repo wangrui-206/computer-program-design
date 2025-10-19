@@ -6,7 +6,7 @@ from django.forms import ModelForm
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods
-from app01.utils.delete_image import upload_to_cos, deletefromcloud, upload_to_local
+from app01.utils.delete_image import delete_local_image, upload_to_local
 from app01.utils.encrypt import md5
 from app01.models import User, Address, Admin
 from django.shortcuts import render, redirect, get_object_or_404

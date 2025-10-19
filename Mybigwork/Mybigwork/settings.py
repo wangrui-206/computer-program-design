@@ -16,8 +16,6 @@ from django.conf import global_settings
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-%a2eh3efqfpv6r+f@^i1@ttsww^(1y)2g4oecqnd64a_^+=&37'
@@ -73,19 +71,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Mybigwork.wsgi.application'
 
-# Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': 'mydata',
-#         'USER': 'fan',
-#         'PASSWORD': '123456',
-#         'HOST': '154.8.227.102',
-#         'PORT': '3306',
-#     }
-# }
 
 DATABASES = {
     'default': {
@@ -101,8 +87,7 @@ DATABASES = {
     }
 }
 
-# Password validation
-# https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -119,8 +104,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Internationalization
-# https://docs.djangoproject.com/en/5.1/topics/i18n/
+
 
 LANGUAGE_CODE = 'zh-hans'
 
@@ -144,26 +128,6 @@ MEDIA_ROOT=os.path.join(BASE_DIR,'media')
 # DEFAULT_FILE_STORAGE = 'qcloud.cos.COSStorage'
 
 
-# COS_CONFIG = {
-#     'secret_id': 'AKIDc8TtFUJ9mGwUxWOEuVxqgXegaInGGD23',  # 替换为您的SecretId
-#     'secret_key': '0pV2Uq140nPs9E8qNlxqX0HLDtNlvufE',  # 替换为您的SecretKey
-#     'region': 'ap-beijing',  # 替换为您的存储桶所在地域
-#     'bucket': 'images-1332012864',  # 替换为您的存储桶名称
-#     'folder': 'images/',  # 替换为您在存储桶中存放图片的文件夹
-# }
-
-# 设置媒体文件存储路径
-# MEDIA_URL = 'https://images-1332012864.cos.ap-beijing.myqcloud.com/images/'
-# MEDIA_URL='/media/'
-
-# 由于媒体文件现在存储在云上，MEDIA_ROOT不再指向本地路径
-# MEDIA_ROOT不再需要设置，或者设置为None
-# MEDIA_ROOT = None
-# MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-
-
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 from django.contrib.sessions.backends import cached_db
 

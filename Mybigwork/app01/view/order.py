@@ -10,7 +10,7 @@ import json
 from django.utils import timezone
 import uuid
 from django.views.decorators.csrf import csrf_exempt
-from app01.utils.delete_image import upload_to_cos
+# from app01.utils.delete_image import upload_to_cos
 import time
 
 # 假设有一个支付页面的视图

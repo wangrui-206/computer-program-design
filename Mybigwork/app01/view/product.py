@@ -69,7 +69,7 @@ class ProductUpdateModelForm(ModelForm):
             field.widget.attrs.update({'class': 'form-control', 'placeholder': field.label})
 
 
-from app01.utils.delete_image import deletefromcloud, upload_to_cos, upload_to_local
+from app01.utils.delete_image import  upload_to_local,delete_local_image
 
 
 def product_update(request, product_id):
@@ -88,7 +88,7 @@ def product_update(request, product_id):
                 # image_path = 'images_/' + str(time.time())
                 default_image_path = 'default'
                 if image_path != default_image_path:
-                    deletefromcloud(image_path)
+                    delete_local_image(image_path)
                 response, new_image_name = upload_to_local(image_file, image_path)
                 # if response['ETag']:
                 new_date.image = new_image_name  # 更新 new_date 实例的 image 字段

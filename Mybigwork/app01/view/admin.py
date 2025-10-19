@@ -9,7 +9,7 @@ from django.http import HttpResponse
 from django.shortcuts import render, redirect,get_object_or_404
 
 from app01 import models
-from app01.utils.delete_image import upload_to_cos, deletefromcloud
+# from app01.utils.delete_image import upload_to_cos, deletefromcloud
 from app01.utils.encrypt import md5
 
 from app01.models import Admin, User_punish
